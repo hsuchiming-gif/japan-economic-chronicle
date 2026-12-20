@@ -1,0 +1,2538 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F6F1E7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="日經朝刊" />
+  <title>日經時事・日本語朝刊｜THE JAPAN ECONOMIC &amp; LANGUAGE CHRONICLE</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="./data/issues.js"></script>
+  <style>
+    :root {
+      --paper-bg: #F6F1E7;
+      --paper-card: #FCF9F2;
+      --paper-well: #ECE4D3;
+      --ink-primary: #171513;
+      --ink-secondary: #4A453E;
+      --ink-muted: #696257;
+      --rule-light: #CFC5B1;
+      --rule-dark: #171513;
+      --accent-crimson: #8C2318;
+      --accent-navy: #1D3557;
+      --accent-olive: #2B593F;
+    }
+
+    html {
+      font-size: 17px;
+      scroll-behavior: smooth;
+      background-color: var(--paper-bg);
+      color: var(--ink-primary);
+      -webkit-tap-highlight-color: rgba(140, 35, 24, 0.14);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* Extra-Large Font Mode scales rem across the entire tablet UI */
+    html.large-text-mode {
+      font-size: 19px;
+    }
+
+    body {
+      font-family: "Inter", "Hiragino Sans", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--paper-bg);
+      background-image: radial-gradient(rgba(23, 21, 19, 0.035) 1px, transparent 0);
+      background-size: 24px 24px;
+      color: var(--ink-primary);
+      overflow-x: hidden;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .font-editorial {
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Songti TC", "Noto Serif TC", "Noto Serif JP", "PMingLiU", Georgia, "Times New Roman", serif;
+    }
+
+    .font-jp {
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "MS PMincho", Georgia, serif;
+    }
+
+    .broadsheet-double-rule {
+      border-top: 3px double var(--rule-dark);
+      border-bottom: 1px solid var(--rule-dark);
+    }
+
+    .broadsheet-section-bar {
+      border-top: 2.5px solid var(--rule-dark);
+      border-bottom: 1px solid var(--rule-light);
+    }
+
+    .hairline-border {
+      border: 1px solid var(--rule-light);
+    }
+
+    .newspaper-shadow {
+      box-shadow: 0 2px 12px rgba(23, 21, 19, 0.06);
+    }
+
+    /* Tablet Touch Targets (minimum 44px height) */
+    .touch-btn {
+      min-height: 44px;
+      touch-action: manipulation;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 100ms ease;
+    }
+    .touch-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Ruby Furigana Controls */
+    ruby {
+      ruby-align: center;
+    }
+    ruby rt {
+      font-size: 0.62em;
+      color: var(--accent-crimson);
+      font-family: "Hiragino Sans", "Meiryo", sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      user-select: none;
+    }
+    body.hide-furigana ruby rt {
+      display: none;
+    }
+
+    /* Global & Section Translation Toggles */
+    body.hide-translation .zh-translation-block {
+      display: none;
+    }
+
+    /* Japanese Passage Scale (Generous for Tablet Reading) */
+    .jp-passage {
+      font-size: 1.24rem;
+      line-height: 2.28;
+      letter-spacing: 0.025em;
+    }
+    html.large-text-mode .jp-passage {
+      font-size: 1.38rem;
+      line-height: 2.38;
+    }
+
+    .editorial-body {
+      font-size: 1rem;
+      line-height: 1.82;
+    }
+    html.large-text-mode .editorial-body {
+      font-size: 1.08rem;
+      line-height: 1.9;
+    }
+
+    .vocab-highlight {
+      border-bottom: 2px dotted var(--accent-crimson);
+      background: rgba(140, 35, 24, 0.06);
+      padding: 1px 3px;
+      border-radius: 3px;
+    }
+
+    .speaking-pulse {
+      animation: pulseInk 1.4s infinite ease-in-out;
+    }
+    @keyframes pulseInk {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    /* Tablet-Friendly Large Range Slider */
+    input[type="range"].newspaper-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      background: #D6CCB8;
+      border-radius: 5px;
+      outline: none;
+    }
+    input[type="range"].newspaper-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-crimson);
+      cursor: pointer;
+      border: 3px solid #FCF9F2;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#8C2318]/15 selection:text-[#8C2318]">
+
+  <!-- Sticky Tablet-Optimized Utility Header -->
+  <header class="sticky top-0 z-40 bg-[#F6F1E7]/95 backdrop-blur-md border-b border-[#CFC5B1] shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-col gap-2">
+      <!-- Row 1: Navigation + Refresh + Primary Tools -->
+      <div class="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+        <nav class="flex items-center gap-1.5 font-semibold text-sm text-[#4A453E] shrink-0" aria-label="報紙版面導覽">
+          <button type="button" data-scroll-to="sec-news" class="touch-btn px-3 py-1.5 rounded-md hover:bg-[#ECE4D3] hover:text-[#171513] whitespace-nowrap">
+            §1 三社要聞
+          </button>
+          <span class="text-[#CFC5B1]">|</span>
+          <button type="button" data-scroll-to="sec-impact" class="touch-btn px-3 py-1.5 rounded-md hover:bg-[#ECE4D3] hover:text-[#171513] whitespace-nowrap">
+            §2 生活影響
+          </button>
+          <span class="text-[#CFC5B1]">|</span>
+          <button type="button" data-scroll-to="sec-study" class="touch-btn px-3 py-1.5 rounded-md hover:bg-[#ECE4D3] hover:text-[#171513] whitespace-nowrap">
+            §3 日語副刊
+          </button>
+        </nav>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="btn-refresh-data" class="touch-btn px-3.5 py-1.5 rounded-md border border-[#2B593F] bg-[#2B593F] text-[#FCF9F2] text-sm font-semibold hover:bg-[#224732] inline-flex items-center gap-1.5 whitespace-nowrap" title="強制重新抓取最新刊期資料">
+            <i id="refresh-icon" data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <span id="refresh-label">更新資料</span>
+          </button>
+          <button type="button" id="btn-open-wordbook" class="touch-btn px-3.5 py-1.5 rounded-md border border-[#1D3557] bg-[#1D3557] text-[#FCF9F2] text-sm font-semibold hover:bg-[#152842] inline-flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="bookmark" class="w-4 h-4"></i>
+            <span>收藏本 (<span id="wordbook-count">0</span>)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Quick Tablet Reading Controls (Single-Tap Horizontal Strip) -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 text-sm">
+        <button type="button" id="btn-toggle-all-jp" class="touch-btn shrink-0 px-3.5 py-1.5 rounded-md border font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
+          <span class="font-jp font-bold">日</span>
+          <span id="label-all-jp">全頁日文原文：關</span>
+        </button>
+        <button type="button" id="btn-toggle-furigana" class="touch-btn shrink-0 px-3.5 py-1.5 rounded-md border border-[#CFC5B1] bg-[#FCF9F2] text-[#171513] font-semibold hover:border-[#8C2318] inline-flex items-center gap-1.5 whitespace-nowrap">
+          <span class="text-xs text-[#8C2318] font-bold">あ</span>
+          <span id="label-furigana">振假名：開</span>
+        </button>
+        <button type="button" id="btn-toggle-translation" class="touch-btn shrink-0 px-3.5 py-1.5 rounded-md border border-[#CFC5B1] bg-[#FCF9F2] text-[#171513] font-semibold hover:border-[#8C2318] whitespace-nowrap">
+          <span id="label-translation">中譯：開</span>
+        </button>
+        <button type="button" id="btn-toggle-fontsize" class="touch-btn shrink-0 px-3.5 py-1.5 rounded-md border border-[#CFC5B1] bg-[#FCF9F2] text-[#171513] font-semibold hover:border-[#8C2318] whitespace-nowrap">
+          <span id="label-fontsize">字級：舒適大字</span>
+        </button>
+        <button type="button" id="btn-open-importer" class="touch-btn shrink-0 px-3.5 py-1.5 rounded-md border border-[#CFC5B1] bg-[#ECE4D3] text-[#171513] font-semibold hover:border-[#8C2318] inline-flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="newspaper" class="w-4 h-4 text-[#8C2318]"></i>
+          <span>匯入/備份</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Broadsheet Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-24">
+
+    <!-- TIER 0: Classic Broadsheet Masthead -->
+    <section aria-label="報頭與市場速報" class="mb-9">
+      <!-- Top Issue Archive & Metadata Bar (Tablet-Friendly) -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-3.5 border-b border-[#171513] text-sm tracking-wide text-[#4A453E]">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="font-bold text-[#8C2318] uppercase tracking-widest">MORNING EDITION ・ 朝刊</span>
+          <div class="flex flex-wrap items-center gap-1.5 bg-[#FCF9F2] border border-[#CFC5B1] rounded-md px-2.5 py-1 shadow-sm">
+            <label for="issue-selector" class="text-sm font-semibold text-[#696257] flex items-center gap-1">
+              <i data-lucide="calendar" class="w-4 h-4 text-[#8C2318]"></i>
+              <span>刊期：</span>
+            </label>
+            <button type="button" id="btn-prev-issue" class="touch-btn px-3 py-1 rounded bg-[#ECE4D3] hover:bg-[#171513] hover:text-[#FCF9F2] disabled:opacity-35 disabled:pointer-events-none text-sm font-bold" title="上一期（較舊日期）" aria-label="切換至較舊刊期">◀</button>
+            <select id="issue-selector" class="min-h-[44px] bg-transparent text-sm sm:text-base font-bold text-[#171513] focus:outline-none cursor-pointer px-1">
+            </select>
+            <button type="button" id="btn-next-issue" class="touch-btn px-3 py-1 rounded bg-[#ECE4D3] hover:bg-[#171513] hover:text-[#FCF9F2] disabled:opacity-35 disabled:pointer-events-none text-sm font-bold" title="下一期（較新日期）" aria-label="切換至較新刊期">▶</button>
+          </div>
+          <span id="issue-status-badge" class="px-2.5 py-1 rounded text-xs sm:text-sm font-bold bg-[#2B593F]/10 text-[#2B593F]">最新一期</span>
+          <button type="button" id="btn-jump-latest" class="touch-btn hidden px-3.5 py-1 rounded text-sm font-semibold bg-[#8C2318] text-[#FCF9F2] hover:bg-[#701B12]">
+            回到最新一期
+          </button>
+          <span id="issue-archive-count" class="text-sm text-[#696257] font-mono">共 1 期存檔</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 text-sm">
+          <span>目標：<strong class="text-[#171513]">JLPT N2 讀解・口說</strong></span>
+          <span class="text-[#CFC5B1]">｜</span>
+          <span>掌握進度：<strong id="masthead-mastery" class="text-[#2B593F]">0 / 23</strong></span>
+          <span class="text-[#CFC5B1]">｜</span>
+          <span id="last-sync-time" class="text-xs sm:text-sm text-[#696257] font-mono">已載入最新</span>
+        </div>
+      </div>
+
+      <!-- Grand Newspaper Nameplate -->
+      <div class="py-6 sm:py-8 text-center relative">
+        <p class="text-xs sm:text-sm tracking-[0.26em] uppercase text-[#696257] mb-2 font-semibold">
+          THE JAPAN ECONOMIC &amp; LANGUAGE CHRONICLE
+        </p>
+        <h1 class="font-editorial text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight text-[#171513] leading-tight">
+          日經時事・日本語朝刊
+        </h1>
+        <p class="mt-3 text-sm sm:text-base text-[#4A453E] max-w-3xl mx-auto leading-relaxed">
+          雲端每日台北時間 10:00 自動精選（免開機）<span class="font-bold text-[#171513]">NHK 官方新聞</span>、<span class="font-bold text-[#171513]">Nikkei Business</span>、<span class="font-bold text-[#171513]">日本經濟新聞</span>、<span class="font-bold text-[#171513]">朝日新聞</span> —— 各區皆可一鍵切換純日文原文
+        </p>
+      </div>
+
+      <!-- Official Source Portals & Dynamic Market Ticker Bar -->
+      <div class="broadsheet-double-rule py-3 px-3.5 bg-[#FCF9F2]/85 flex flex-wrap items-center justify-between gap-3 text-sm">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-bold text-[#8C2318] uppercase tracking-wider">官方直連：</span>
+          <a href="https://news.web.nhk" target="_blank" rel="noopener noreferrer" class="touch-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#ECE4D3]/85 hover:bg-[#171513] hover:text-[#FCF9F2] font-semibold">
+            <span>1. NHK NEWS</span>
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          </a>
+          <a href="https://business.nikkei.com/" target="_blank" rel="noopener noreferrer" class="touch-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#ECE4D3]/85 hover:bg-[#171513] hover:text-[#FCF9F2] font-semibold">
+            <span>2. Nikkei Business</span>
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          </a>
+          <a href="https://www.nikkei.com/" target="_blank" rel="noopener noreferrer" class="touch-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#ECE4D3]/85 hover:bg-[#171513] hover:text-[#FCF9F2] font-semibold">
+            <span>3. 日本經濟新聞</span>
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          </a>
+          <a href="https://www.asahi.com/" target="_blank" rel="noopener noreferrer" class="touch-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#ECE4D3]/85 hover:bg-[#171513] hover:text-[#FCF9F2] font-semibold">
+            <span>4. 朝日新聞</span>
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+
+        <div id="market-ticker-strip" class="flex flex-wrap items-center gap-3 font-mono text-sm text-[#171513]">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TIER 1: SECTION A — 頭版焦點與三社要聞                      -->
+    <!-- ========================================================= -->
+    <section id="sec-news" class="mb-14 scroll-mt-32">
+      <div class="broadsheet-section-bar py-3 mb-6 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-baseline gap-2.5">
+            <span class="text-sm font-bold tracking-widest uppercase text-[#8C2318]">SECTION A</span>
+            <h2 id="sec-news-title" class="font-editorial text-2xl sm:text-3xl font-bold text-[#171513]">本日四社要聞與日文精讀</h2>
+          </div>
+
+          <!-- Section A One-Tap Japanese Original Toggle -->
+          <button type="button" data-toggle-section-jp="news" id="btn-jp-news" class="touch-btn px-4 py-2 rounded-md border text-sm font-bold inline-flex items-center gap-2 shadow-sm">
+            <span class="font-jp">🇯🇵</span>
+            <span>本區切換日文原文</span>
+          </button>
+        </div>
+
+        <!-- Source Filter Buttons -->
+        <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="篩選新聞來源">
+          <button type="button" data-source-filter="ALL" class="source-tab touch-btn px-4 py-2 rounded-md text-sm font-semibold bg-[#171513] text-[#FCF9F2]">
+            全部四社 (4)
+          </button>
+          <button type="button" data-source-filter="NHK" class="source-tab touch-btn px-4 py-2 rounded-md text-sm font-semibold bg-[#ECE4D3] text-[#4A453E] hover:bg-[#dfd5c0]">
+            NHK 官方新聞
+          </button>
+          <button type="button" data-source-filter="NIKKEI_BIZ" class="source-tab touch-btn px-4 py-2 rounded-md text-sm font-semibold bg-[#ECE4D3] text-[#4A453E] hover:bg-[#dfd5c0]">
+            Nikkei Business
+          </button>
+          <button type="button" data-source-filter="NIKKEI" class="source-tab touch-btn px-4 py-2 rounded-md text-sm font-semibold bg-[#ECE4D3] text-[#4A453E] hover:bg-[#dfd5c0]">
+            日本經濟新聞
+          </button>
+          <button type="button" data-source-filter="ASAHI" class="source-tab touch-btn px-4 py-2 rounded-md text-sm font-semibold bg-[#ECE4D3] text-[#4A453E] hover:bg-[#dfd5c0]">
+            朝日新聞
+          </button>
+        </div>
+      </div>
+
+      <!-- Asymmetric 12-Column Broadsheet Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+        <!-- Left 7 Columns: Lead Broadsheet Feature Story & Oral Reading Studio -->
+        <article id="lead-story-container" class="lg:col-span-7 bg-[#FCF9F2] hairline-border rounded-sm p-5 sm:p-7 newspaper-shadow">
+          <!-- Populated dynamically -->
+        </article>
+
+        <!-- Right 5 Columns: Three-Source Dispatch Stack + Dynamic FX Trend Box -->
+        <aside class="lg:col-span-5 space-y-6">
+          <!-- Secondary Dispatches Box -->
+          <div class="bg-[#FCF9F2] hairline-border rounded-sm p-5 sm:p-6 newspaper-shadow">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-[#CFC5B1]">
+              <h3 id="dispatch-list-heading" class="font-editorial text-lg font-bold text-[#171513] flex items-center gap-2">
+                <span class="inline-block w-2.5 h-2.5 bg-[#8C2318]"></span>
+                <span>四社要聞總覽（點擊切換主讀欄）</span>
+              </h3>
+              <span id="filtered-story-count" class="text-sm text-[#696257]">顯示 4 則</span>
+            </div>
+            <div id="story-list-container" class="divide-y divide-[#CFC5B1]">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Dynamic FX Market Chart Box -->
+          <div class="bg-[#FCF9F2] hairline-border rounded-sm p-5 sm:p-6 newspaper-shadow">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[#CFC5B1]">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-[#1D3557]">MARKET DESK ・ 為替市況</span>
+                <h3 id="fx-box-title" class="font-editorial text-lg font-bold text-[#171513]">日圓兌新台幣（JPY/TWD）近期走勢</h3>
+              </div>
+              <span id="fx-box-rate-badge" class="font-mono text-sm px-2.5 py-1 rounded bg-[#2B593F]/10 text-[#2B593F] font-bold">
+                1 JPY = 0.2057 TWD
+              </span>
+            </div>
+            <p id="fx-box-summary" class="text-sm sm:text-base text-[#4A453E] mb-4 leading-relaxed">
+              <!-- Populated dynamically -->
+            </p>
+            <div class="relative h-52 w-full">
+              <canvas id="fx-trend-chart"></canvas>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-[#ECE4D3] flex flex-wrap justify-between gap-2 text-xs sm:text-sm text-[#696257] font-mono">
+              <span id="fx-box-eurjpy">EUR/JPY: --</span>
+              <span id="fx-box-daterange">資料基準：--</span>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TIER 2: SECTION B — 經濟新聞對個人生活的四大影響歸納        -->
+    <!-- ========================================================= -->
+    <section id="sec-impact" class="mb-14 scroll-mt-32">
+      <div class="broadsheet-section-bar py-3 mb-6 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-baseline gap-2.5">
+              <span class="text-sm font-bold tracking-widest uppercase text-[#8C2318]">SECTION B</span>
+              <h2 id="sec-impact-title" class="font-editorial text-2xl sm:text-3xl font-bold text-[#171513]">經濟新聞對生活的實質影響歸納</h2>
+            </div>
+            <p id="sec-impact-subtitle" class="text-sm sm:text-base text-[#4A453E] mt-1">
+              從本期三社報導提煉出與你切身相關的四個決策面向：匯率、赴日旅遊、日本新法規、對外國人的態度
+            </p>
+          </div>
+
+          <!-- Section B One-Tap Japanese Original Toggle -->
+          <button type="button" data-toggle-section-jp="impact" id="btn-jp-impact" class="touch-btn px-4 py-2 rounded-md border text-sm font-bold inline-flex items-center gap-2 shadow-sm">
+            <span class="font-jp">🇯🇵</span>
+            <span>本區切換日文原文</span>
+          </button>
+        </div>
+
+        <!-- Impact Dimension Filter -->
+        <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="篩選生活影響面向">
+          <button type="button" data-impact-filter="ALL" class="impact-tab touch-btn px-3.5 py-2 rounded-md text-sm font-semibold bg-[#171513] text-[#FCF9F2]">
+            全部四面向
+          </button>
+          <button type="button" data-impact-filter="fx" class="impact-tab touch-btn px-3.5 py-2 rounded-md text-sm font-semibold bg-[#ECE4D3] text-[#4A453E] hover:bg-[#dfd5c0]">
+            匯率消費
+          </button>
+          <button type="button" data-impact-filter="travel" class="impact-tab touch-btn px-3.5 py-2 rounded-md text-sm font-semibold bg-[#ECE4D3] text-[#4A453E] hover:bg-[#dfd5c0]">
+            赴日旅遊
+          </button>
+          <button type="button" data-impact-filter="law" class="impact-tab touch-btn px-3.5 py-2 rounded-md text-sm font-semibold bg-[#ECE4D3] text-[#4A453E] hover:bg-[#dfd5c0]">
+            日本新法規
+          </button>
+          <button type="button" data-impact-filter="attitude" class="impact-tab touch-btn px-3.5 py-2 rounded-md text-sm font-semibold bg-[#ECE4D3] text-[#4A453E] hover:bg-[#dfd5c0]">
+            對外國人態度
+          </button>
+        </div>
+      </div>
+
+      <!-- 4-Dimension Impact Cards Grid -->
+      <div id="impact-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-7">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Interactive Practical Calculator: Tax-Free Refund Cashflow Simulator -->
+      <div class="bg-[#FCF9F2] hairline-border border-l-4 border-l-[#8C2318] rounded-sm p-5 sm:p-7 newspaper-shadow">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5">
+            <span class="inline-block text-xs font-bold uppercase tracking-wider text-[#8C2318] mb-1">
+              INTERACTIVE TOOL ・ 免稅新制（リファンド方式）試算
+            </span>
+            <h3 id="calc-heading" class="font-editorial text-xl sm:text-2xl font-bold text-[#171513] mb-2">
+              赴日購物「先付含稅價、出境再退稅」刷卡額度試算
+            </h3>
+            <p id="calc-desc" class="text-sm sm:text-base text-[#4A453E] leading-relaxed mb-4">
+              依本期匯率（<span id="calc-fx-note" class="font-mono font-bold text-[#171513]">1 JPY ≈ 0.2057 TWD</span>）試算：免稅改採事後退稅制後，店頭結帳須先刷<strong class="text-[#171513]">含稅全額</strong>，90 天內出境經海關確認後退還消費稅。
+            </p>
+
+            <!-- Controls -->
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between text-sm font-semibold mb-2">
+                  <label for="calc-jpy-slider" id="calc-slider-label" class="text-[#4A453E]">預計購物未稅總額（日圓）</label>
+                  <span id="calc-jpy-label" class="font-mono font-bold text-base text-[#171513]">¥50,000</span>
+                </div>
+                <input id="calc-jpy-slider" type="range" min="5000" max="500000" step="5000" value="50000" class="newspaper-slider" />
+                <div class="flex flex-wrap gap-2 mt-3">
+                  <button type="button" data-jpy-preset="15000" class="touch-btn px-3 py-1.5 text-sm font-mono font-semibold rounded-md bg-[#ECE4D3] hover:bg-[#171513] hover:text-[#FCF9F2]">¥15,000 藥妝</button>
+                  <button type="button" data-jpy-preset="50000" class="touch-btn px-3 py-1.5 text-sm font-mono font-semibold rounded-md bg-[#ECE4D3] hover:bg-[#171513] hover:text-[#FCF9F2]">¥50,000 服飾家電</button>
+                  <button type="button" data-jpy-preset="180000" class="touch-btn px-3 py-1.5 text-sm font-mono font-semibold rounded-md bg-[#ECE4D3] hover:bg-[#171513] hover:text-[#FCF9F2]">¥180,000 精品百貨</button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <span id="calc-rate-title" class="text-sm font-medium text-[#4A453E]">適用消費稅率：</span>
+                <button type="button" data-tax-rate="0.10" class="tax-rate-btn touch-btn px-3.5 py-2 rounded-md text-sm font-semibold bg-[#171513] text-[#FCF9F2]">
+                  一般物品・化妝品 10%
+                </button>
+                <button type="button" data-tax-rate="0.08" class="tax-rate-btn touch-btn px-3.5 py-2 rounded-md text-sm font-semibold bg-[#ECE4D3] text-[#4A453E]">
+                  食品・伴手禮 8%
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Readout Cards -->
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-[#F6F1E7] hairline-border rounded-md p-4 sm:p-5">
+              <div id="calc-card1-title" class="text-xs sm:text-sm text-[#696257] font-semibold mb-1.5">① 店頭結帳須先刷（含稅）</div>
+              <div id="calc-upfront-jpy" class="font-mono text-2xl font-bold text-[#171513]">¥55,000</div>
+              <div id="calc-upfront-twd" class="font-mono text-sm text-[#4A453E] mt-1.5">約 NT$11,311</div>
+            </div>
+            <div class="bg-[#8C2318]/5 border border-[#8C2318]/30 rounded-md p-4 sm:p-5">
+              <div id="calc-card2-title" class="text-xs sm:text-sm text-[#8C2318] font-bold mb-1.5">② 比舊制現場多付額度</div>
+              <div id="calc-gap-jpy" class="font-mono text-2xl font-bold text-[#8C2318]">+¥5,000</div>
+              <div id="calc-gap-twd" class="font-mono text-sm text-[#8C2318]/85 mt-1.5">約多佔 NT$1,028 額度</div>
+            </div>
+            <div class="bg-[#2B593F]/5 border border-[#2B593F]/30 rounded-md p-4 sm:p-5">
+              <div id="calc-card3-title" class="text-xs sm:text-sm text-[#2B593F] font-bold mb-1.5">③ 機場海關確認後退還</div>
+              <div id="calc-refund-jpy" class="font-mono text-2xl font-bold text-[#2B593F]">¥5,000</div>
+              <div id="calc-card3-note" class="text-xs sm:text-sm text-[#4A453E] mt-1.5 leading-snug">※ 須於託運行李前完成稅關確認（未稅滿 ¥5,000 適用）</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TIER 3: SECTION C — 每日日語精進副刊（5單字 + 1文法 + 5新聞搭配詞 + 5生活搭配詞 + 5副詞 + 2日常會話） -->
+    <!-- ========================================================= -->
+    <section id="sec-study" class="scroll-mt-32">
+      <div class="broadsheet-section-bar py-3 mb-7 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-baseline gap-2.5">
+              <span class="text-sm font-bold tracking-widest uppercase text-[#8C2318]">SECTION C ・ LANGUAGE SUPPLEMENT</span>
+              <h2 id="sec-study-title" class="font-editorial text-2xl sm:text-3xl font-bold text-[#171513]">每日日語精進副刊（5 單字 ＋ 1 文法 ＋ 5 新聞搭配詞 ＋ 5 生活搭配詞 ＋ 5 副詞 ＋ 2 日常會話）</h2>
+            </div>
+            <p id="sec-study-subtitle" class="text-sm sm:text-base text-[#4A453E] mt-1">
+              遵循「不自創 AI 例句、必標註前後接續詞性與助詞」原則，全數擷取自日本新聞與官方發表真實語料
+            </p>
+          </div>
+
+          <!-- Section C One-Tap Japanese Original Toggle -->
+          <button type="button" data-toggle-section-jp="study" id="btn-jp-study" class="touch-btn px-4 py-2 rounded-md border text-sm font-bold inline-flex items-center gap-2 shadow-sm">
+            <span class="font-jp">🇯🇵</span>
+            <span>本區切換日文原文</span>
+          </button>
+        </div>
+
+        <!-- Mastery Progress & Filter -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2.5 bg-[#FCF9F2] hairline-border px-3.5 py-2 rounded-md min-h-[44px]">
+            <span class="text-sm font-semibold text-[#4A453E]">本期掌握度</span>
+            <div class="w-28 h-2.5 bg-[#ECE4D3] rounded-full overflow-hidden">
+              <div id="study-progress-bar" class="h-full bg-[#2B593F] transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <span id="study-progress-text" class="font-mono text-sm font-bold text-[#2B593F]">0 / 23</span>
+          </div>
+          <button type="button" id="btn-filter-unmastered" class="touch-btn px-4 py-2 rounded-md text-sm font-semibold bg-[#ECE4D3] text-[#4A453E] hover:bg-[#dfd5c0]">
+            僅看未掌握：關
+          </button>
+        </div>
+      </div>
+
+      <!-- PART I: 5 Daily Vocabulary Words -->
+      <div class="mb-12">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="font-editorial text-xl sm:text-2xl font-bold text-[#171513] flex items-center gap-2.5">
+            <span class="px-2.5 py-0.5 text-xs sm:text-sm font-mono bg-[#171513] text-[#FCF9F2] rounded-sm">PART I</span>
+            <span id="part1-heading">本日精選 5 個時事日文單字（附接續規則與真實例句）</span>
+          </h3>
+          <span class="text-sm text-[#696257]">點擊喇叭即可聽取日語發音跟讀</span>
+        </div>
+        <div id="vocab-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- PART II: 1 Focus N2 Grammar Pattern + Mini Quiz -->
+      <div class="mb-12">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-editorial text-xl sm:text-2xl font-bold text-[#171513] flex items-center gap-2.5">
+            <span class="px-2.5 py-0.5 text-xs sm:text-sm font-mono bg-[#8C2318] text-[#FCF9F2] rounded-sm">PART II</span>
+            <span id="part2-heading">本日核心 N2 文法深度拆解（1 則＋隨堂檢測）</span>
+          </h3>
+        </div>
+        <div id="grammar-container">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- PART III: 5 High-Frequency News Collocations (新聞搭配詞) -->
+      <div class="mb-12">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="font-editorial text-xl sm:text-2xl font-bold text-[#171513] flex items-center gap-2.5">
+            <span class="px-2.5 py-0.5 text-xs sm:text-sm font-mono bg-[#1D3557] text-[#FCF9F2] rounded-sm">PART III</span>
+            <span id="part3-heading">本日 5 個新聞高頻搭配詞（財經・時事書面組合）</span>
+          </h3>
+          <span id="part3-hint" class="text-sm text-[#4A453E]">掌握固定搭配，告別中式直譯日文</span>
+        </div>
+        <div id="collocation-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- PART IV: 5 Everyday Conversational Collocations (日常生活化搭配詞) -->
+      <div class="mb-12">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="font-editorial text-xl sm:text-2xl font-bold text-[#171513] flex items-center gap-2.5">
+            <span class="px-2.5 py-0.5 text-xs sm:text-sm font-mono bg-[#2B593F] text-[#FCF9F2] rounded-sm">PART IV</span>
+            <span id="part4-heading">本日 5 個日常生活化搭配詞（旅遊・購物・職場馬上能說）</span>
+          </h3>
+          <span id="part4-hint" class="text-sm text-[#4A453E]">貼近日本母語者日常口語，開口更自然道地</span>
+        </div>
+        <div id="daily-collocation-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- PART V: 5 Practical Japanese Adverbs (實戰副詞 5 選) -->
+      <div class="mb-12">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="font-editorial text-xl sm:text-2xl font-bold text-[#171513] flex items-center gap-2.5">
+            <span class="px-2.5 py-0.5 text-xs sm:text-sm font-mono bg-[#8A5A19] text-[#FCF9F2] rounded-sm">PART V</span>
+            <span id="part5-heading">本日精選 5 個實戰副詞（呼應句尾・語氣細微差別）</span>
+          </h3>
+          <span id="part5-hint" class="text-sm text-[#4A453E]">掌握副詞呼應規則，讓新聞閱讀與口說表達更精準</span>
+        </div>
+        <div id="adverb-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- PART VI: 2 Everyday Japanese Conversations (日本日常實境會話 2 則) -->
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="font-editorial text-xl sm:text-2xl font-bold text-[#171513] flex items-center gap-2.5">
+            <span class="px-2.5 py-0.5 text-xs sm:text-sm font-mono bg-[#5B3A5E] text-[#FCF9F2] rounded-sm">PART VI</span>
+            <span id="part6-heading">本日 2 則日本日常實境會話（母語者平時真實口語）</span>
+          </h3>
+          <span id="part6-hint" class="text-sm text-[#4A453E]">支援整段朗讀與單句跟讀，練就自然道地的日語語感</span>
+        </div>
+        <div id="conversation-list-container" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Broadsheet Footer -->
+    <footer class="mt-16 pt-6 border-t-2 border-[#171513] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-[#696257]">
+      <div>
+        <p class="font-editorial font-bold text-[#171513] text-base">日經時事・日本語朝刊 ｜ THE JAPAN ECONOMIC &amp; LANGUAGE CHRONICLE</p>
+        <p class="mt-1">資料來源：NHK NEWS ONE、Nikkei Business（日経ビジネス）、日本経済新聞、朝日新聞 及日本政府公開統計。專供個人日語學習與時事整理使用。</p>
+      </div>
+      <button type="button" data-scroll-to="top" class="touch-btn px-4 py-2 rounded-md border border-[#CFC5B1] bg-[#FCF9F2] text-[#171513] hover:border-[#171513] font-semibold">
+        ↑ 返回報頭頂端
+      </button>
+    </footer>
+
+  </main>
+
+  <!-- Floating Tablet Audio Stop Pill (Only visible while TTS is speaking) -->
+  <div id="floating-speech-bar" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#171513] text-[#FCF9F2] px-5 py-3 rounded-full shadow-2xl border-2 border-[#8C2318] flex items-center gap-4 text-sm font-semibold">
+    <span class="text-[#F6F1E7] speaking-pulse">● 正在朗讀日語...</span>
+    <button type="button" data-stop-speech="1" class="touch-btn px-4 py-1.5 rounded-full bg-[#8C2318] text-[#FCF9F2] hover:bg-[#a62a1d] font-bold">
+      ■ 停止朗讀
+    </button>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SLIDE-OVER DRAWER: 個人單字與搭配詞收藏本                    -->
+  <!-- ========================================================= -->
+  <div id="modal-wordbook" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="wordbook-title">
+    <div id="wordbook-backdrop" class="absolute inset-0 bg-[#171513]/50 backdrop-blur-[1px]"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-lg bg-[#FCF9F2] border-l-2 border-[#171513] p-5 sm:p-6 flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-[#171513]">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[#1D3557]">PERSONAL NOTEBOOK</span>
+          <h3 id="wordbook-title" class="font-editorial text-2xl font-bold text-[#171513]">我的日語單字與搭配詞收藏本</h3>
+        </div>
+        <button type="button" id="btn-close-wordbook" class="touch-btn p-2.5 rounded-md hover:bg-[#ECE4D3] text-[#171513]" aria-label="關閉收藏本">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+      </div>
+
+      <div id="wordbook-items" class="flex-1 overflow-y-auto py-4 space-y-3.5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="pt-3 border-t border-[#CFC5B1] flex items-center justify-between gap-2.5">
+        <button type="button" id="btn-copy-wordbook" class="touch-btn flex-1 py-2.5 px-4 rounded-md bg-[#171513] text-[#FCF9F2] text-sm font-semibold hover:bg-[#332f2b]">
+          複製全部收藏筆記（純文字）
+        </button>
+        <button type="button" id="btn-clear-wordbook" class="touch-btn py-2.5 px-4 rounded-md border border-[#CFC5B1] text-sm font-semibold text-[#8C2318] hover:bg-[#8C2318]/10">
+          清空
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: 手動匯入與每日 AI 排程說明                            -->
+  <!-- ========================================================= -->
+  <div id="modal-importer" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="importer-title">
+    <div id="importer-backdrop" class="absolute inset-0 bg-[#171513]/55 backdrop-blur-[1px]"></div>
+    <div class="relative w-full max-w-2xl bg-[#FCF9F2] border-2 border-[#171513] rounded-sm p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-[#171513] mb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[#8C2318]">DAILY EDITION ARCHIVE &amp; IMPORT</span>
+          <h3 id="importer-title" class="font-editorial text-2xl font-bold text-[#171513]">每日更新機制與手動匯入</h3>
+        </div>
+        <button type="button" id="btn-close-importer" class="touch-btn p-2.5 rounded-md hover:bg-[#ECE4D3] text-[#171513]" aria-label="關閉視窗">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-sm sm:text-base text-[#4A453E]">
+        <div class="bg-[#2B593F]/10 p-4 rounded border border-[#2B593F]/30 text-[#171513]">
+          <strong class="block mb-1 text-[#2B593F]">自動排程已支援多刊期存檔</strong>
+          <p class="text-sm leading-relaxed">
+            雲端系統（Netlify Scheduled Functions ＋ AI Gateway）將於每日台北時間 10:00（即使電腦未開機）自動檢索 NHK、Nikkei Business、日本經濟新聞、朝日新聞最新報導並存入雲端資料庫，所有舊日期皆完整保留於報頭左上角的「刊期下拉選單」中。開啟網頁會自動同步，隨時點擊頂端綠色的「更新資料」按鈕亦可立即刷新最新刊期。
+          </p>
+        </div>
+
+        <div class="bg-[#ECE4D3]/70 p-4 rounded hairline-border">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <strong class="text-[#171513]">進階：複製「三社新聞＋生活影響＋日語副刊」專屬指令</strong>
+            <button type="button" id="btn-copy-sop-prompt" class="touch-btn px-3.5 py-2 rounded-md bg-[#8C2318] text-[#FCF9F2] text-sm font-semibold hover:bg-[#701B12]">
+              複製專屬指令
+            </button>
+          </div>
+          <p class="text-sm leading-relaxed">
+            若想臨時加開特刊，可複製指令請 AI 產出標準 JSON 並於下方貼上，將暫存於目前裝置瀏覽器。
+          </p>
+        </div>
+
+        <div>
+          <label for="json-import-textarea" class="block font-semibold text-[#171513] mb-2">
+            貼上新刊期 JSON（僅存於本裝置瀏覽器）
+          </label>
+          <textarea id="json-import-textarea" rows="6" placeholder='貼上包含 id, dateLabel, market, stories, impacts, vocab, grammar, collocations, dailyCollocations, adverbs, dailyConversations 的 JSON 物件...' class="w-full font-mono text-sm p-3 rounded bg-[#F6F1E7] border border-[#CFC5B1] text-[#171513] focus:outline-none focus:border-[#8C2318]"></textarea>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <button type="button" id="btn-load-sample-template" class="touch-btn px-3 py-2 text-sm underline font-semibold text-[#1D3557] hover:text-[#8C2318]">
+              填入 JSON 結構範本檢視格式
+            </button>
+            <button type="button" id="btn-submit-import" class="touch-btn px-5 py-2.5 rounded-md bg-[#171513] text-[#FCF9F2] text-sm font-semibold hover:bg-[#332f2b]">
+              匯入並切換至新刊期
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-Page Toast Notification -->
+  <div id="toast-banner" class="fixed bottom-6 right-5 z-50 hidden bg-[#171513] text-[#FCF9F2] px-5 py-3 rounded-md shadow-xl border-l-4 border-[#8C2318] text-sm sm:text-base font-medium max-w-md">
+    <span id="toast-message"></span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = "nikkei_nhk_chronicle_v3";
+      var LEGACY_STORAGE_KEYS = ["nikkei_nhk_chronicle_v2", "nikkei_nhk_chronicle_v1"];
+      var DEFAULT_HERO_IMAGE = "./assets/hero-nihonbashi.png";
+
+      var DEFAULT_MARKET = {
+        usdJpy: "160.84–161.50",
+        jpyTwd: 0.205652,
+        jpyTwdDisplay: "0.2057",
+        jpyTwdChange: "+0.46%",
+        highlightLabel: "免税新制",
+        highlightValue: "リファンド方式 施行中",
+        eurJpy: "173.98–174.41",
+        fxSummary: "東京外匯市場日圓於 160–161 區間震盪，新台幣兌日圓維持在約 1台幣兌 4.86 日圓區間。",
+        fxSummaryJp: "東京外国為替市場では円相場が160〜161円台で推移し、対台湾ドルは約4.86円前後となっています。",
+        fxDateRange: "近期收盤基準",
+        fxChartLabels: ["12/01", "12/02", "12/03", "12/04"],
+        fxChartValues: [0.20472, 0.20518, 0.20465, 0.20565]
+      };
+
+      var PUBLISHED_ISSUES = Array.isArray(window.CHRONICLE_ISSUES) && window.CHRONICLE_ISSUES.length > 0
+        ? window.CHRONICLE_ISSUES.slice()
+        : [];
+
+      var state = {
+        issues: [],
+        publishedIds: {},
+        currentIssueId: "",
+        sourceFilter: "ALL",
+        leadStoryId: "",
+        showFurigana: true,
+        showTranslation: true,
+        largeFont: false,
+        jpMode: {
+          news: false,
+          impact: false,
+          study: false
+        },
+        impactFilter: "ALL",
+        onlyUnmastered: false,
+        taxCalc: {
+          untaxedJpy: 50000,
+          taxRate: 0.10
+        },
+        masteredIds: {},
+        bookmarkedIds: {},
+        quizSelected: null,
+        speakingId: null,
+        isRefreshing: false
+      };
+
+      var fxChartInstance = null;
+      var toastTimer = null;
+      var cachedJpVoice = null;
+
+      function sortIssuesDescending(list) {
+        return list.slice().sort(function (a, b) {
+          return String(b.id || "").localeCompare(String(a.id || ""));
+        });
+      }
+
+      function initIssuesFromSources(customIssues, preserveCurrentId) {
+        var byId = {};
+        state.publishedIds = {};
+        if (Array.isArray(customIssues)) {
+          customIssues.forEach(function (ci) {
+            if (ci && ci.id && Array.isArray(ci.stories) && ci.stories.length > 0) {
+              byId[ci.id] = ci;
+            }
+          });
+        }
+        PUBLISHED_ISSUES.forEach(function (pi) {
+          if (pi && pi.id) {
+            state.publishedIds[pi.id] = true;
+            byId[pi.id] = pi;
+          }
+        });
+        state.issues = sortIssuesDescending(Object.keys(byId).map(function (k) { return byId[k]; }));
+        if (state.issues.length > 0) {
+          var requestedId = preserveCurrentId ? state.currentIssueId : "";
+          if (!requestedId) {
+            try {
+              var params = new URLSearchParams(window.location.search);
+              requestedId = params.get("issue") || "";
+            } catch (e) {}
+          }
+          var matched = state.issues.find(function (iss) { return iss.id === requestedId; });
+          var target = matched || state.issues[0];
+          state.currentIssueId = target.id;
+          var hasCurrentLead = (target.stories || []).some(function (s) { return s.id === state.leadStoryId; });
+          if (!hasCurrentLead) {
+            state.leadStoryId = (target.stories && target.stories[0]) ? target.stories[0].id : "";
+          }
+        }
+      }
+
+      function loadPersistedState() {
+        var customIssues = [];
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            for (var i = 0; i < LEGACY_STORAGE_KEYS.length; i++) {
+              raw = window.localStorage.getItem(LEGACY_STORAGE_KEYS[i]);
+              if (raw) break;
+            }
+          }
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              if (parsed.masteredIds) state.masteredIds = parsed.masteredIds;
+              if (parsed.bookmarkedIds) state.bookmarkedIds = parsed.bookmarkedIds;
+              if (typeof parsed.showFurigana === 'boolean') state.showFurigana = parsed.showFurigana;
+              if (typeof parsed.showTranslation === 'boolean') state.showTranslation = parsed.showTranslation;
+              if (typeof parsed.largeFont === 'boolean') state.largeFont = parsed.largeFont;
+              if (parsed.jpMode && typeof parsed.jpMode === 'object') {
+                state.jpMode.news = !!parsed.jpMode.news;
+                state.jpMode.impact = !!parsed.jpMode.impact;
+                state.jpMode.study = !!parsed.jpMode.study;
+              }
+              if (Array.isArray(parsed.customIssues)) customIssues = parsed.customIssues;
+            }
+          }
+        } catch (err) {}
+        initIssuesFromSources(customIssues, false);
+      }
+
+      function savePersistedState() {
+        try {
+          var customIssues = state.issues.filter(function (iss) {
+            return !state.publishedIds[iss.id];
+          });
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            masteredIds: state.masteredIds,
+            bookmarkedIds: state.bookmarkedIds,
+            showFurigana: state.showFurigana,
+            showTranslation: state.showTranslation,
+            largeFont: state.largeFont,
+            jpMode: state.jpMode,
+            customIssues: customIssues
+          }));
+        } catch (err) {}
+      }
+
+      function getCurrentIssue() {
+        var found = state.issues.find(function (iss) {
+          return iss.id === state.currentIssueId;
+        });
+        return found || state.issues[0] || {
+          id: "",
+          dateLabel: "尚無刊期資料",
+          market: DEFAULT_MARKET,
+          stories: [],
+          impacts: [],
+          vocab: [],
+          grammar: null,
+          collocations: [],
+          dailyCollocations: [],
+          adverbs: [],
+          dailyConversations: []
+        };
+      }
+
+      function getIssueMarket(issue) {
+        var m = (issue && issue.market && typeof issue.market === "object") ? issue.market : {};
+        return {
+          usdJpy: m.usdJpy || DEFAULT_MARKET.usdJpy,
+          jpyTwd: Number(m.jpyTwd) > 0 ? Number(m.jpyTwd) : DEFAULT_MARKET.jpyTwd,
+          jpyTwdDisplay: m.jpyTwdDisplay || (Number(m.jpyTwd) > 0 ? Number(m.jpyTwd).toFixed(4) : DEFAULT_MARKET.jpyTwdDisplay),
+          jpyTwdChange: m.jpyTwdChange || "",
+          highlightLabel: m.highlightLabel || DEFAULT_MARKET.highlightLabel,
+          highlightValue: m.highlightValue || DEFAULT_MARKET.highlightValue,
+          eurJpy: m.eurJpy || DEFAULT_MARKET.eurJpy,
+          fxSummary: m.fxSummary || DEFAULT_MARKET.fxSummary,
+          fxSummaryJp: m.fxSummaryJp || m.fxSummary || DEFAULT_MARKET.fxSummaryJp,
+          fxDateRange: m.fxDateRange || DEFAULT_MARKET.fxDateRange,
+          fxChartLabels: Array.isArray(m.fxChartLabels) && m.fxChartLabels.length > 0 ? m.fxChartLabels : DEFAULT_MARKET.fxChartLabels,
+          fxChartValues: Array.isArray(m.fxChartValues) && m.fxChartValues.length > 0 ? m.fxChartValues : DEFAULT_MARKET.fxChartValues
+        };
+      }
+
+      function syncUrlQuery(issueId) {
+        try {
+          if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+            var url = new URL(window.location.href);
+            if (state.issues[0] && issueId === state.issues[0].id) {
+              url.searchParams.delete("issue");
+            } else {
+              url.searchParams.set("issue", issueId);
+            }
+            window.history.replaceState({}, "", url.toString());
+          }
+        } catch (e) {}
+      }
+
+      function switchToIssue(issueId) {
+        var target = state.issues.find(function (iss) { return iss.id === issueId; });
+        if (!target) return;
+        stopSpeech(true);
+        state.currentIssueId = target.id;
+        state.sourceFilter = "ALL";
+        state.impactFilter = "ALL";
+        state.quizSelected = null;
+        state.leadStoryId = (target.stories && target.stories[0]) ? target.stories[0].id : "";
+        syncUrlQuery(target.id);
+        renderAll();
+        renderMarketAndChart();
+        showToast("已切換至「" + target.dateLabel + "」");
+      }
+
+      function formatNowTime() {
+        var d = new Date();
+        var hh = String(d.getHours()).padStart(2, "0");
+        var mm = String(d.getMinutes()).padStart(2, "0");
+        var ss = String(d.getSeconds()).padStart(2, "0");
+        return hh + ":" + mm + ":" + ss;
+      }
+
+      function updateSyncTimestamp() {
+        var el = document.getElementById("last-sync-time");
+        if (el) el.textContent = "最後同步：" + formatNowTime();
+      }
+
+      function setRefreshLoading(loading) {
+        state.isRefreshing = loading;
+        var btn = document.getElementById("btn-refresh-data");
+        var icon = document.getElementById("refresh-icon");
+        var label = document.getElementById("refresh-label");
+        if (btn) btn.disabled = loading;
+        if (icon) icon.classList.toggle("animate-spin", loading);
+        if (label) label.textContent = loading ? "更新中..." : "更新資料";
+      }
+
+      function applyRefreshedIssues(freshList, silent) {
+        var oldLatestId = state.issues[0] ? state.issues[0].id : "";
+        var oldCount = state.issues.length;
+        var customIssues = state.issues.filter(function (iss) { return !state.publishedIds[iss.id]; });
+
+        PUBLISHED_ISSUES = freshList.slice();
+        initIssuesFromSources(customIssues, false);
+
+        var newLatest = state.issues[0];
+        var foundNewer = newLatest && (newLatest.id !== oldLatestId || state.issues.length > oldCount);
+
+        if (foundNewer) {
+          state.currentIssueId = newLatest.id;
+          state.sourceFilter = "ALL";
+          state.impactFilter = "ALL";
+          state.quizSelected = null;
+          state.leadStoryId = (newLatest.stories && newLatest.stories[0]) ? newLatest.stories[0].id : "";
+          syncUrlQuery(newLatest.id);
+        }
+
+        renderAll();
+        renderMarketAndChart();
+        updateSyncTimestamp();
+
+        if (foundNewer) {
+          showToast("已載入最新一期：「" + newLatest.dateLabel + "」（共 " + state.issues.length + " 期存檔）");
+        } else if (!silent) {
+          showToast("資料已重新整理，目前已是最新一期（" + (newLatest ? newLatest.dateLabel : "最新") + "）！");
+        }
+      }
+
+      // Cache-Busting Refresh Handler (GitHub Pages / static hosts load ./data/issues.js directly; Netlify tries /api/issues first)
+      function refreshChronicleData(silent) {
+        if (state.isRefreshing) return;
+        if (!silent) setRefreshLoading(true);
+        var ts = Date.now();
+        var apiUrl = "/api/issues?t=" + ts;
+        var cacheBustUrl = "./data/issues.js?t=" + ts;
+        var isNetlifyHost = /\.netlify\.app$/i.test(window.location.hostname || "");
+
+        function fetchStaticIssues() {
+          return fetch(cacheBustUrl, { cache: "no-store" })
+            .then(function (res) {
+              if (!res.ok) throw new Error("HTTP " + res.status);
+              return res.text();
+            })
+            .then(function (text) {
+              var cleaned = text.replace(/^\s*window\.CHRONICLE_ISSUES\s*=\s*/, "").replace(/;\s*$/, "");
+              var parsed = JSON.parse(cleaned);
+              if (!Array.isArray(parsed) || parsed.length === 0) {
+                throw new Error("Empty issues data");
+              }
+              window.CHRONICLE_ISSUES = parsed;
+              applyRefreshedIssues(parsed, !!silent);
+            });
+        }
+
+        if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+          var loader = isNetlifyHost
+            ? fetch(apiUrl, { cache: "no-store" })
+                .then(function (res) {
+                  if (!res.ok) throw new Error("API HTTP " + res.status);
+                  return res.json();
+                })
+                .then(function (payload) {
+                  var list = Array.isArray(payload) ? payload : (payload && Array.isArray(payload.issues) ? payload.issues : null);
+                  if (!Array.isArray(list) || list.length === 0) throw new Error("Empty API issues");
+                  window.CHRONICLE_ISSUES = list;
+                  applyRefreshedIssues(list, !!silent);
+                })
+                .catch(fetchStaticIssues)
+            : fetchStaticIssues();
+
+          loader
+            .catch(function () {
+              if (!silent) {
+                showToast("重新載入網頁中以取得最新資料...");
+                setTimeout(function () {
+                  window.location.reload();
+                }, 500);
+              }
+            })
+            .finally(function () {
+              if (!silent) setRefreshLoading(false);
+            });
+        } else {
+          // Local file:// mode: reload script tag dynamically
+          var script = document.createElement("script");
+          script.src = cacheBustUrl;
+          script.onload = function () {
+            if (Array.isArray(window.CHRONICLE_ISSUES) && window.CHRONICLE_ISSUES.length > 0) {
+              applyRefreshedIssues(window.CHRONICLE_ISSUES, !!silent);
+            } else if (!silent) {
+              showToast("資料重新整理完成！");
+            }
+            if (!silent) setRefreshLoading(false);
+            if (script.parentNode) script.parentNode.removeChild(script);
+          };
+          script.onerror = function () {
+            if (!silent) {
+              setRefreshLoading(false);
+              showToast("無法讀取本機資料檔案，將重新整理頁面。");
+              setTimeout(function () { window.location.reload(); }, 600);
+            }
+          };
+          document.head.appendChild(script);
+        }
+      }
+
+      function showToast(msg) {
+        var banner = document.getElementById("toast-banner");
+        var textEl = document.getElementById("toast-message");
+        if (!banner || !textEl) return;
+        textEl.textContent = msg;
+        banner.classList.remove("hidden");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          banner.classList.add("hidden");
+        }, 3600);
+      }
+
+      function copyTextSafe(text, successMessage) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(successMessage);
+          }).catch(function () {
+            fallbackCopy(text, successMessage);
+          });
+        } else {
+          fallbackCopy(text, successMessage);
+        }
+      }
+
+      function fallbackCopy(text, successMessage) {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast(successMessage);
+        } catch (e) {
+          showToast("複製失敗，請手動選取文字複製。");
+        }
+      }
+
+      // Japanese Web Speech Synthesis (iPadOS Safari / Android Chrome / Desktop)
+      function refreshJapaneseVoice() {
+        if (!('speechSynthesis' in window)) return;
+        try {
+          var voices = window.speechSynthesis.getVoices() || [];
+          cachedJpVoice =
+            voices.find(function (v) { return v.lang === "ja-JP" && /Kyoko|O-Ren|Hattori|Nanami|Google/i.test(v.name || ""); }) ||
+            voices.find(function (v) { return v.lang && v.lang.toLowerCase().indexOf("ja") === 0; }) ||
+            null;
+        } catch (e) {}
+      }
+
+      function updateFloatingSpeechBar() {
+        var bar = document.getElementById("floating-speech-bar");
+        if (bar) {
+          bar.classList.toggle("hidden", !state.speakingId);
+        }
+      }
+
+      function speakJapanese(text, itemId, rate) {
+        if (!('speechSynthesis' in window)) {
+          showToast("此瀏覽器環境暫不支援語音合成功能，建議直接開口朗讀練習。");
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          if (state.speakingId === itemId && rate === null) {
+            state.speakingId = null;
+            renderAll();
+            return;
+          }
+          refreshJapaneseVoice();
+          var utter = new SpeechSynthesisUtterance(text);
+          utter.lang = "ja-JP";
+          utter.rate = rate || 1.0;
+          if (cachedJpVoice) utter.voice = cachedJpVoice;
+
+          state.speakingId = itemId;
+          renderAll();
+
+          utter.onend = function () {
+            state.speakingId = null;
+            renderAll();
+          };
+          utter.onerror = function () {
+            state.speakingId = null;
+            renderAll();
+          };
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          state.speakingId = null;
+          updateFloatingSpeechBar();
+          showToast("語音播放無法啟動，請稍後再試。");
+        }
+      }
+
+      function stopSpeech(silent) {
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        state.speakingId = null;
+        if (!silent) renderAll();
+        else updateFloatingSpeechBar();
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function styleSectionJpButton(btnId, active) {
+        var btn = document.getElementById(btnId);
+        if (!btn) return;
+        if (active) {
+          btn.className = "touch-btn px-4 py-2 rounded-md border border-[#8C2318] bg-[#8C2318] text-[#FCF9F2] text-sm font-bold inline-flex items-center gap-2 shadow-sm";
+          btn.innerHTML = '<span class="font-jp">✓</span><span>目前：日文原文（點此回中文導讀）</span>';
+        } else {
+          btn.className = "touch-btn px-4 py-2 rounded-md border border-[#8C2318] bg-[#FCF9F2] text-[#8C2318] hover:bg-[#8C2318]/10 text-sm font-bold inline-flex items-center gap-2 shadow-sm";
+          btn.innerHTML = '<span class="font-jp font-bold">日</span><span>本區一鍵切換日文原文</span>';
+        }
+      }
+
+      function renderHeaderAndPreferences() {
+        document.body.classList.toggle("hide-furigana", !state.showFurigana);
+        document.body.classList.toggle("hide-translation", !state.showTranslation);
+        document.documentElement.classList.toggle("large-text-mode", state.largeFont);
+
+        document.getElementById("label-furigana").textContent = "振假名：" + (state.showFurigana ? "開" : "關");
+        document.getElementById("label-translation").textContent = "中譯：" + (state.showTranslation ? "開" : "關");
+        document.getElementById("label-fontsize").textContent = "字級：" + (state.largeFont ? "特大字" : "舒適大字");
+
+        // All-page Japanese toggle state
+        var allJpOn = state.jpMode.news && state.jpMode.impact && state.jpMode.study;
+        var allJpBtn = document.getElementById("btn-toggle-all-jp");
+        var allJpLabel = document.getElementById("label-all-jp");
+        if (allJpBtn && allJpLabel) {
+          allJpLabel.textContent = "全頁日文原文：" + (allJpOn ? "開" : "關");
+          allJpBtn.className = "touch-btn shrink-0 px-3.5 py-1.5 rounded-md border font-semibold inline-flex items-center gap-1.5 whitespace-nowrap " +
+            (allJpOn
+              ? "border-[#8C2318] bg-[#8C2318] text-[#FCF9F2]"
+              : "border-[#8C2318]/60 bg-[#FCF9F2] text-[#8C2318] hover:bg-[#8C2318]/10");
+        }
+
+        styleSectionJpButton("btn-jp-news", state.jpMode.news);
+        styleSectionJpButton("btn-jp-impact", state.jpMode.impact);
+        styleSectionJpButton("btn-jp-study", state.jpMode.study);
+
+        var selector = document.getElementById("issue-selector");
+        selector.innerHTML = state.issues.map(function (iss, idx) {
+          var sel = iss.id === state.currentIssueId ? " selected" : "";
+          var prefix = idx === 0 ? "★ " : "";
+          return '<option value="' + escapeHtml(iss.id) + '"' + sel + '>' + prefix + escapeHtml(iss.dateLabel) + '</option>';
+        }).join("");
+
+        var currentIndex = state.issues.findIndex(function (iss) { return iss.id === state.currentIssueId; });
+        var isLatest = currentIndex <= 0;
+        var hasOlder = currentIndex >= 0 && currentIndex < state.issues.length - 1;
+        var hasNewer = currentIndex > 0;
+
+        var prevBtn = document.getElementById("btn-prev-issue");
+        var nextBtn = document.getElementById("btn-next-issue");
+        var statusBadge = document.getElementById("issue-status-badge");
+        var jumpLatestBtn = document.getElementById("btn-jump-latest");
+        var countEl = document.getElementById("issue-archive-count");
+
+        if (prevBtn) prevBtn.disabled = !hasOlder;
+        if (nextBtn) nextBtn.disabled = !hasNewer;
+        if (countEl) countEl.textContent = "共 " + state.issues.length + " 期存檔";
+
+        if (statusBadge) {
+          if (isLatest) {
+            statusBadge.textContent = "最新一期";
+            statusBadge.className = "px-2.5 py-1 rounded text-xs sm:text-sm font-bold bg-[#2B593F]/10 text-[#2B593F]";
+          } else {
+            statusBadge.textContent = "歷史存檔";
+            statusBadge.className = "px-2.5 py-1 rounded text-xs sm:text-sm font-bold bg-[#1D3557]/10 text-[#1D3557]";
+          }
+        }
+        if (jumpLatestBtn) {
+          jumpLatestBtn.classList.toggle("hidden", isLatest);
+        }
+
+        var bookmarkCount = Object.keys(state.bookmarkedIds).filter(function (k) {
+          return state.bookmarkedIds[k];
+        }).length;
+        document.getElementById("wordbook-count").textContent = String(bookmarkCount);
+
+        updateFloatingSpeechBar();
+      }
+
+      function renderMarketAndChart() {
+        var issue = getCurrentIssue();
+        var m = getIssueMarket(issue);
+        var jpNews = state.jpMode.news;
+
+        var changePart = m.jpyTwdChange ? (" (" + escapeHtml(m.jpyTwdChange) + ")") : "";
+        var tickerEl = document.getElementById("market-ticker-strip");
+        if (tickerEl) {
+          tickerEl.innerHTML =
+            '<span>USD/JPY <strong class="text-[#8C2318]">' + escapeHtml(m.usdJpy) + '</strong></span>' +
+            '<span class="text-[#CFC5B1]">/</span>' +
+            '<span>JPY/TWD <strong class="text-[#2B593F]">' + escapeHtml(m.jpyTwdDisplay) + '</strong>' + changePart + '</span>' +
+            '<span class="text-[#CFC5B1]">/</span>' +
+            '<span>' + escapeHtml(m.highlightLabel) + ' <strong class="text-[#1D3557]">' + escapeHtml(m.highlightValue) + '</strong></span>';
+        }
+
+        var fxTitle = document.getElementById("fx-box-title");
+        if (fxTitle) fxTitle.textContent = jpNews ? "円・台湾ドル相場（JPY/TWD）の推移" : "日圓兌新台幣（JPY/TWD）近期走勢";
+
+        var badgeEl = document.getElementById("fx-box-rate-badge");
+        if (badgeEl) badgeEl.textContent = "1 JPY = " + m.jpyTwdDisplay + " TWD";
+
+        var summaryEl = document.getElementById("fx-box-summary");
+        if (summaryEl) summaryEl.textContent = jpNews ? m.fxSummaryJp : m.fxSummary;
+
+        var eurEl = document.getElementById("fx-box-eurjpy");
+        if (eurEl) eurEl.textContent = "EUR/JPY: " + m.eurJpy;
+
+        var rangeEl = document.getElementById("fx-box-daterange");
+        if (rangeEl) rangeEl.textContent = (jpNews ? "基準データ：" : "資料基準：") + m.fxDateRange;
+
+        var calcFxNote = document.getElementById("calc-fx-note");
+        if (calcFxNote) calcFxNote.textContent = "1 JPY ≈ " + m.jpyTwdDisplay + " TWD";
+
+        var canvas = document.getElementById("fx-trend-chart");
+        if (!canvas || typeof Chart === "undefined") return;
+        if (fxChartInstance) {
+          fxChartInstance.destroy();
+          fxChartInstance = null;
+        }
+
+        var values = m.fxChartValues.map(Number).filter(function (n) { return !isNaN(n); });
+        if (values.length === 0) values = DEFAULT_MARKET.fxChartValues;
+        var minVal = Math.min.apply(null, values);
+        var maxVal = Math.max.apply(null, values);
+        var pad = Math.max((maxVal - minVal) * 0.35, 0.0005);
+
+        var ctx = canvas.getContext("2d");
+        fxChartInstance = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels: m.fxChartLabels,
+            datasets: [{
+              label: "JPY/TWD 收盤匯率",
+              data: values,
+              borderColor: "#8C2318",
+              backgroundColor: "rgba(140, 35, 24, 0.08)",
+              borderWidth: 2.5,
+              pointBackgroundColor: "#171513",
+              pointRadius: 5,
+              fill: true,
+              tension: 0.25
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                bodyFont: { size: 14 },
+                callbacks: {
+                  label: function (context) {
+                    var val = context.parsed.y;
+                    var jpyPerTwd = val > 0 ? (1 / val).toFixed(2) : "--";
+                    return " 1 JPY = " + val.toFixed(4) + " TWD（1 TWD ≈ " + jpyPerTwd + " JPY）";
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: "rgba(207, 197, 177, 0.4)" },
+                ticks: { color: "#4A453E", font: { size: 13 } }
+              },
+              y: {
+                min: Number((minVal - pad).toFixed(4)),
+                max: Number((maxVal + pad).toFixed(4)),
+                grid: { color: "rgba(207, 197, 177, 0.4)" },
+                ticks: {
+                  color: "#4A453E",
+                  font: { size: 13 },
+                  callback: function (value) { return Number(value).toFixed(4); }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // Render Section A: Lead Story & Three-Source List
+      function renderSectionA() {
+        var issue = getCurrentIssue();
+        var stories = issue.stories || [];
+        if (stories.length === 0) return;
+
+        var jp = state.jpMode.news;
+        document.getElementById("sec-news-title").textContent = jp ? "本日の主要4社ニュース・原文精読" : "本日四社要聞與日文精讀";
+        document.getElementById("dispatch-list-heading").innerHTML =
+          '<span class="inline-block w-2.5 h-2.5 bg-[#8C2318]"></span>' +
+          '<span>' + (jp ? '主要4社ヘッドライン（タップで切替）' : '四社要聞總覽（點擊切換主讀欄）') + '</span>';
+
+        var filteredStories = stories.filter(function (s) {
+          return state.sourceFilter === "ALL" || s.sourceKey === state.sourceFilter;
+        });
+        if (filteredStories.length === 0) {
+          filteredStories = stories;
+        }
+
+        var leadStory = filteredStories.find(function (s) { return s.id === state.leadStoryId; }) || filteredStories[0];
+        state.leadStoryId = leadStory.id;
+
+        var tabs = document.querySelectorAll(".source-tab");
+        tabs.forEach(function (btn) {
+          var key = btn.getAttribute("data-source-filter");
+          var active = key === state.sourceFilter;
+          btn.className = "source-tab touch-btn px-4 py-2 rounded-md text-sm font-semibold " +
+            (active ? "bg-[#171513] text-[#FCF9F2]" : "bg-[#ECE4D3] text-[#4A453E] hover:bg-[#dfd5c0]");
+          if (key === "ALL") {
+            btn.textContent = (jp ? "すべて (" : "全部四社 (") + stories.length + ")";
+          }
+        });
+
+        document.getElementById("filtered-story-count").textContent = jp ? (filteredStories.length + " 件表示") : ("顯示 " + filteredStories.length + " 則");
+
+        var isSpeakingLead = state.speakingId === ("lead-" + leadStory.id);
+        var leadBadge = jp ? (leadStory.sourceBadgeJp || leadStory.sourceBadge) : leadStory.sourceBadge;
+        var leadHeadline = jp ? (leadStory.headlineJp || leadStory.headline) : leadStory.headline;
+        var leadSub = jp ? (leadStory.subheadlineJp || leadStory.subheadline) : leadStory.subheadline;
+        var leadCaption = jp ? (leadStory.artCaptionJp || leadStory.artCaption) : leadStory.artCaption;
+        var leadSummaryPts = (jp && Array.isArray(leadStory.summaryPointsJp) && leadStory.summaryPointsJp.length > 0)
+          ? leadStory.summaryPointsJp
+          : (leadStory.summaryPoints || []);
+
+        var heroHtml = "";
+        if (leadStory.hasHeroArt || leadStory.heroImage) {
+          var imgSrc = leadStory.heroImage || DEFAULT_HERO_IMAGE;
+          heroHtml =
+            '<figure class="mb-6 border border-[#CFC5B1] bg-[#F6F1E7] p-2.5">' +
+              '<img src="' + escapeHtml(imgSrc) + '" alt="頭版新聞意象插畫" loading="lazy" class="w-full max-w-full h-auto object-cover rounded-[1px]" />' +
+              (leadCaption
+                ? '<figcaption class="mt-2.5 text-sm text-[#696257] leading-relaxed px-1 ' + (jp ? 'font-jp' : '') + '">' + escapeHtml(leadCaption) + '</figcaption>'
+                : '') +
+            '</figure>';
+        }
+
+        var summaryItemsHtml = leadSummaryPts.map(function (pt, idx) {
+          return '<li class="flex items-start gap-3 text-base text-[#171513] editorial-body ' + (jp ? 'font-jp' : '') + '">' +
+            '<span class="font-mono text-sm font-bold text-[#8C2318] mt-1">0' + (idx + 1) + '.</span>' +
+            '<span>' + escapeHtml(pt) + '</span>' +
+          '</li>';
+        }).join("");
+
+        var leadContainer = document.getElementById("lead-story-container");
+        leadContainer.innerHTML =
+          '<div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-[#CFC5B1]">' +
+            '<div class="flex flex-wrap items-center gap-2">' +
+              '<span class="px-2.5 py-1 text-xs sm:text-sm font-bold bg-[#8C2318] text-[#FCF9F2] rounded-sm">' + escapeHtml(leadBadge) + '</span>' +
+              '<span class="text-sm font-semibold text-[#1D3557]">' + escapeHtml(leadStory.category || "") + '</span>' +
+            '</div>' +
+            '<span class="font-mono text-sm text-[#696257]">' + escapeHtml(leadStory.publishedAt || "") + '</span>' +
+          '</div>' +
+          '<h3 class="' + (jp ? 'font-jp' : 'font-editorial') + ' text-2xl sm:text-3xl font-bold text-[#171513] leading-snug mb-3">' +
+            escapeHtml(leadHeadline) +
+          '</h3>' +
+          '<p class="text-base text-[#4A453E] leading-relaxed mb-5 ' + (jp ? 'font-jp' : '') + '">' +
+            escapeHtml(leadSub || "") +
+          '</p>' +
+          heroHtml +
+          '<div class="bg-[#F6F1E7] hairline-border p-4 sm:p-5 rounded-sm mb-6">' +
+            '<div class="text-sm font-bold uppercase tracking-wider text-[#8C2318] mb-3">' + (jp ? '記事の要点 3 ポイント ・ KEY TAKEAWAYS' : '三點核心摘要 ・ KEY TAKEAWAYS') + '</div>' +
+            '<ul class="space-y-3">' + summaryItemsHtml + '</ul>' +
+          '</div>' +
+          '<div class="border-t-2 border-[#171513] pt-5">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2.5 mb-4">' +
+              '<div class="flex items-center gap-2">' +
+                '<span class="text-sm font-bold text-[#171513] bg-[#ECE4D3] px-3 py-1 rounded">' + (jp ? 'ニュース原文・音読トレーニング' : '日文原文朗讀訓練（跟讀練習）') + '</span>' +
+                (isSpeakingLead ? '<span class="text-sm font-bold text-[#8C2318] speaking-pulse">● 朗讀中...</span>' : '') +
+              '</div>' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+                '<button type="button" data-speak-text="' + escapeHtml(leadStory.jpPlain) + '" data-speak-id="lead-' + escapeHtml(leadStory.id) + '" data-speak-rate="0.8" class="touch-btn px-4 py-2 rounded-md text-sm font-bold border border-[#171513] bg-[#FCF9F2] hover:bg-[#171513] hover:text-[#FCF9F2]">' +
+                  '▶ 0.8x 慢速跟讀' +
+                '</button>' +
+                '<button type="button" data-speak-text="' + escapeHtml(leadStory.jpPlain) + '" data-speak-id="lead-' + escapeHtml(leadStory.id) + '" data-speak-rate="1.0" class="touch-btn px-4 py-2 rounded-md text-sm font-bold bg-[#171513] text-[#FCF9F2] hover:bg-[#332f2b]">' +
+                  '▶ 1.0x 原速播報' +
+                '</button>' +
+                (isSpeakingLead ? '<button type="button" data-stop-speech="1" class="touch-btn px-4 py-2 rounded-md text-sm font-bold bg-[#8C2318] text-[#FCF9F2]">■ 停止</button>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="font-jp jp-passage text-[#171513] bg-[#FCF9F2] p-4 sm:p-5 rounded border border-[#CFC5B1]">' +
+              (leadStory.jpHtml || escapeHtml(leadStory.jpPlain)) +
+            '</div>' +
+            (jp ? '' :
+              '<div class="zh-translation-block mt-4 pl-4 border-l-2 border-[#CFC5B1] text-base text-[#4A453E] leading-relaxed">' +
+                '<span class="font-bold text-[#171513]">中文對照：</span>' + escapeHtml(leadStory.zhTranslation || "") +
+              '</div>'
+            ) +
+            '<div class="mt-5 pt-3.5 border-t border-[#ECE4D3] flex flex-wrap items-center justify-between gap-3 text-sm">' +
+              '<span class="text-[#696257]">' + (jp ? 'ヒント：詰まった箇所は3回繰り返し音読し、上部の「振假名」をオフにして漢字の読みを確認しましょう。' : '提示：唸卡住的句子可重念 3 次，亦可關閉頂端「振假名」自我檢測漢字讀音。') + '</span>' +
+              '<a href="' + escapeHtml(leadStory.officialUrl) + '" target="_blank" rel="noopener noreferrer" class="touch-btn inline-flex items-center gap-1.5 font-bold text-[#8C2318] hover:underline">' +
+                '<span>' + (jp ? '公式記事を読む' : '前往官方新聞來源閱讀') + '</span>' +
+                '<span aria-hidden="true">↗</span>' +
+              '</a>' +
+            '</div>' +
+          '</div>';
+
+        var listContainer = document.getElementById("story-list-container");
+        listContainer.innerHTML = filteredStories.map(function (st) {
+          var isLead = st.id === leadStory.id;
+          var stBadge = jp ? (st.sourceBadgeJp || st.sourceBadge) : st.sourceBadge;
+          var stHead = jp ? (st.headlineJp || st.headline) : st.headline;
+          var stSub = jp ? (st.subheadlineJp || st.subheadline) : st.subheadline;
+          return '<div class="py-4 first:pt-0 last:pb-0">' +
+            '<div class="flex items-center justify-between gap-2 mb-1.5">' +
+              '<span class="text-xs sm:text-sm font-bold ' + (isLead ? 'text-[#8C2318]' : 'text-[#1D3557]') + '">' + escapeHtml(stBadge) + '</span>' +
+              '<span class="font-mono text-xs text-[#696257]">' + escapeHtml(st.publishedAt || "") + '</span>' +
+            '</div>' +
+            '<h4 class="' + (jp ? 'font-jp' : 'font-editorial') + ' text-lg font-bold text-[#171513] leading-snug mb-2">' +
+              escapeHtml(stHead) +
+            '</h4>' +
+            '<p class="text-sm text-[#4A453E] leading-relaxed mb-3 ' + (jp ? 'font-jp' : '') + '">' +
+              escapeHtml(stSub || "") +
+            '</p>' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              (isLead
+                ? '<span class="inline-flex items-center px-3 py-1.5 rounded text-sm font-bold bg-[#8C2318]/10 text-[#8C2318]">● ' + (jp ? 'メイン欄で精読中' : '目前正在主讀欄精讀') + '</span>'
+                : '<button type="button" data-select-story="' + escapeHtml(st.id) + '" class="touch-btn px-4 py-2 rounded-md text-sm font-bold bg-[#171513] text-[#FCF9F2] hover:bg-[#8C2318]">' + (jp ? 'メイン欄で精読する →' : '移至主讀欄精讀 →') + '</button>'
+              ) +
+              '<a href="' + escapeHtml(st.officialUrl) + '" target="_blank" rel="noopener noreferrer" class="touch-btn inline-flex items-center text-sm font-semibold text-[#4A453E] hover:text-[#8C2318] underline">' +
+                (jp ? '公式リンク ↗' : '官方連結 ↗') +
+              '</a>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+      }
+
+      // Render Section B: 4 Life Impact Cards & Tax-Free Refund Calculator
+      function renderSectionB() {
+        var issue = getCurrentIssue();
+        var jp = state.jpMode.impact;
+
+        document.getElementById("sec-impact-title").textContent = jp ? "経済ニュースが生活に与える4つの影響" : "經濟新聞對生活的實質影響歸納";
+        document.getElementById("sec-impact-subtitle").textContent = jp
+          ? "本日の報道から、為替・訪日旅行・新法規・外国人に対する社会動向の4分野で具体的な影響を整理"
+          : "從本期三社報導提煉出與你切身相關的四個決策面向：匯率、赴日旅遊、日本新法規、對外國人的態度";
+
+        var tabLabels = jp
+          ? { ALL: "すべて", fx: "為替・消費", travel: "訪日旅行", law: "法改正・ビザ", attitude: "外国人動向" }
+          : { ALL: "全部四面向", fx: "匯率消費", travel: "赴日旅遊", law: "日本新法規", attitude: "對外國人態度" };
+
+        var tabs = document.querySelectorAll(".impact-tab");
+        tabs.forEach(function (btn) {
+          var key = btn.getAttribute("data-impact-filter");
+          var active = key === state.impactFilter;
+          btn.className = "impact-tab touch-btn px-3.5 py-2 rounded-md text-sm font-semibold " +
+            (active ? "bg-[#171513] text-[#FCF9F2]" : "bg-[#ECE4D3] text-[#4A453E] hover:bg-[#dfd5c0]");
+          if (tabLabels[key]) btn.textContent = tabLabels[key];
+        });
+
+        var filteredImpacts = (issue.impacts || []).filter(function (imp) {
+          return state.impactFilter === "ALL" || imp.category === state.impactFilter;
+        });
+
+        var colorMap = {
+          crimson: "bg-[#8C2318]/10 text-[#8C2318] border-[#8C2318]/30",
+          navy: "bg-[#1D3557]/10 text-[#1D3557] border-[#1D3557]/30",
+          olive: "bg-[#2B593F]/10 text-[#2B593F] border-[#2B593F]/30"
+        };
+
+        var container = document.getElementById("impact-cards-container");
+        container.innerHTML = filteredImpacts.map(function (imp) {
+          var badgeStyle = colorMap[imp.levelColor] || colorMap.navy;
+          var badge = jp ? (imp.badgeJp || imp.jpTag || imp.badge) : imp.badge;
+          var level = jp ? (imp.levelJp || imp.level) : imp.level;
+          var head = jp ? (imp.headlineJp || imp.headline) : imp.headline;
+          var sum = jp ? (imp.summaryJp || imp.summary) : imp.summary;
+          var acts = (jp && Array.isArray(imp.actionsJp) && imp.actionsJp.length > 0) ? imp.actionsJp : (imp.actions || []);
+
+          var actionList = acts.map(function (act) {
+            return '<li class="flex items-start gap-2.5 text-sm sm:text-base text-[#171513] leading-relaxed ' + (jp ? 'font-jp' : '') + '">' +
+              '<span class="text-[#8C2318] font-bold mt-0.5">▸</span>' +
+              '<span>' + escapeHtml(act) + '</span>' +
+            '</li>';
+          }).join("");
+
+          return '<div class="bg-[#FCF9F2] hairline-border rounded-sm p-5 sm:p-6 newspaper-shadow flex flex-col justify-between">' +
+            '<div>' +
+              '<div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[#ECE4D3]">' +
+                '<div class="flex items-center gap-2">' +
+                  '<span class="' + (jp ? 'font-jp' : 'font-editorial') + ' font-bold text-base text-[#171513]">' + escapeHtml(badge) + '</span>' +
+                  (jp ? '' : '<span class="text-xs font-jp text-[#696257]">（' + escapeHtml(imp.jpTag || "") + '）</span>') +
+                '</div>' +
+                '<span class="px-2.5 py-1 text-xs sm:text-sm font-bold rounded border ' + badgeStyle + '">' +
+                  escapeHtml(level) +
+                '</span>' +
+              '</div>' +
+              '<h3 class="' + (jp ? 'font-jp' : 'font-editorial') + ' text-xl font-bold text-[#171513] leading-snug mb-2.5">' +
+                escapeHtml(head) +
+              '</h3>' +
+              '<p class="text-base text-[#4A453E] leading-relaxed mb-5 editorial-body ' + (jp ? 'font-jp' : '') + '">' +
+                escapeHtml(sum) +
+              '</p>' +
+            '</div>' +
+            '<div class="bg-[#F6F1E7] p-4 rounded border border-[#ECE4D3]">' +
+              '<div class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#1D3557] mb-2">' + (jp ? '具体的なアクション提案' : '你的具體行動建議') + '</div>' +
+              '<ul class="space-y-2">' + actionList + '</ul>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+
+        renderTaxCalculator();
+      }
+
+      function renderTaxCalculator() {
+        var issue = getCurrentIssue();
+        var m = getIssueMarket(issue);
+        var jpyToTwd = m.jpyTwd;
+        var jp = state.jpMode.impact;
+
+        document.getElementById("calc-heading").textContent = jp
+          ? "訪日ショッピング「リファンド方式」一時立替額シミュレーター"
+          : "赴日購物「先付含稅價、出境再退稅」刷卡額度試算";
+        document.getElementById("calc-slider-label").textContent = jp ? "購入予定の税抜総額（日本円）" : "預計購物未稅總額（日圓）";
+        document.getElementById("calc-rate-title").textContent = jp ? "適用消費税率：" : "適用消費稅率：";
+        document.getElementById("calc-card1-title").textContent = jp ? "① 店頭での税込決済額" : "① 店頭結帳須先刷（含稅）";
+        document.getElementById("calc-card2-title").textContent = jp ? "② 従来比の一時立替増額" : "② 比舊制現場多付額度";
+        document.getElementById("calc-card3-title").textContent = jp ? "③ 空港確認後の返金額" : "③ 機場海關確認後退還";
+        document.getElementById("calc-card3-note").textContent = jp
+          ? "※ 荷物預け入れ前に税関確認が必要（税抜5,000円以上）"
+          : "※ 須於託運行李前完成稅關確認（未稅滿 ¥5,000 適用）";
+
+        var untaxed = Number(state.taxCalc.untaxedJpy) || 0;
+        var rate = Number(state.taxCalc.taxRate) || 0.10;
+        var taxAmountJpy = Math.round(untaxed * rate);
+        var upfrontJpy = untaxed + taxAmountJpy;
+
+        var upfrontTwd = Math.round(upfrontJpy * jpyToTwd);
+        var gapTwd = Math.round(taxAmountJpy * jpyToTwd);
+
+        document.getElementById("calc-jpy-label").textContent = "¥" + untaxed.toLocaleString();
+        document.getElementById("calc-upfront-jpy").textContent = "¥" + upfrontJpy.toLocaleString();
+        document.getElementById("calc-upfront-twd").textContent = (jp ? "約 NT$" : "約 NT$") + upfrontTwd.toLocaleString();
+        document.getElementById("calc-gap-jpy").textContent = "+¥" + taxAmountJpy.toLocaleString();
+        document.getElementById("calc-gap-twd").textContent = (jp ? "一時立替 約 NT$" : "約多佔 NT$") + gapTwd.toLocaleString() + (jp ? "" : " 額度");
+        document.getElementById("calc-refund-jpy").textContent = "¥" + taxAmountJpy.toLocaleString();
+
+        var rateBtns = document.querySelectorAll(".tax-rate-btn");
+        rateBtns.forEach(function (btn) {
+          var btnRate = Number(btn.getAttribute("data-tax-rate"));
+          var active = Math.abs(btnRate - rate) < 0.001;
+          btn.className = "tax-rate-btn touch-btn px-3.5 py-2 rounded-md text-sm font-semibold " +
+            (active ? "bg-[#171513] text-[#FCF9F2]" : "bg-[#ECE4D3] text-[#4A453E] hover:bg-[#dfd5c0]");
+        });
+      }
+
+      // Render Section C: 5 Vocab + 1 Grammar + 5 News Collocations + 5 Everyday Collocations + 5 Adverbs + 2 Conversations
+      function renderSectionC() {
+        var issue = getCurrentIssue();
+        var jp = state.jpMode.study;
+
+        document.getElementById("sec-study-title").textContent = jp
+          ? "毎日の日本語学習サプリ（語彙5＋N2文法1＋報道表現5＋日常表現5＋副詞5＋日常会話2）"
+          : "每日日語精進副刊（5 單字 ＋ 1 文法 ＋ 5 新聞搭配詞 ＋ 5 生活搭配詞 ＋ 5 副詞 ＋ 2 日常會話）";
+        document.getElementById("sec-study-subtitle").textContent = jp
+          ? "日本の公式ニュース・発表と日常会話から厳選した自然な例文と接続・呼応ルールで、実戦的な日本語力を養成します"
+          : "遵循「不自創 AI 例句、必標註前後接續詞性與呼應規則」原則，結合新聞語料與母語者日常表達";
+        document.getElementById("part1-heading").textContent = jp
+          ? "本日の時事重要語彙 5 選（接続ルール・実例文付き）"
+          : "本日精選 5 個時事日文單字（附接續規則與真實例句）";
+        document.getElementById("part2-heading").textContent = jp
+          ? "本日の重点 N2 文法解説（確認クイズ付き）"
+          : "本日核心 N2 文法深度拆解（1 則＋隨堂檢測）";
+        document.getElementById("part3-heading").textContent = jp
+          ? "ニュース頻出コロケーション 5 選（報道・ビジネス表現）"
+          : "本日 5 個新聞高頻搭配詞（財經・時事書面組合）";
+        var part4Head = document.getElementById("part4-heading");
+        if (part4Head) {
+          part4Head.textContent = jp
+            ? "日常生活コロケーション 5 選（旅行・買い物・職場で即戦力）"
+            : "本日 5 個日常生活化搭配詞（旅遊・購物・職場馬上能說）";
+        }
+        var part5Head = document.getElementById("part5-heading");
+        if (part5Head) {
+          part5Head.textContent = jp
+            ? "実戦副詞 5 選（呼応ルール・微妙なニュアンス解説）"
+            : "本日精選 5 個實戰副詞（呼應句尾・語氣細微差別）";
+        }
+        var part6Head = document.getElementById("part6-heading");
+        if (part6Head) {
+          part6Head.textContent = jp
+            ? "リアル日常会話 2 選（ネイティブの自然なやり取り）"
+            : "本日 2 則日本日常實境會話（母語者平時真實口語）";
+        }
+        var part3Hint = document.getElementById("part3-hint");
+        if (part3Hint) part3Hint.textContent = jp ? "自然な助詞・動詞の組み合わせを定着" : "掌握固定搭配，告別中式直譯日文";
+        var part4Hint = document.getElementById("part4-hint");
+        if (part4Hint) part4Hint.textContent = jp ? "ネイティブの日常会話ですぐ使える表現" : "貼近日本母語者日常口語，開口更自然道地";
+        var part5Hint = document.getElementById("part5-hint");
+        if (part5Hint) part5Hint.textContent = jp ? "文末との呼応を押さえて自然な表現力を強化" : "掌握副詞呼應規則，讓新聞閱讀與口說表達更精準";
+        var part6Hint = document.getElementById("part6-hint");
+        if (part6Hint) part6Hint.textContent = jp ? "会話全体の音声再生と1文ずつのシャドーイングに対応" : "支援整段朗讀與單句跟讀，練就自然道地的日語語感";
+
+        var allIds = [];
+        (issue.vocab || []).forEach(function (v) { allIds.push(v.id); });
+        if (issue.grammar && issue.grammar.id) allIds.push(issue.grammar.id);
+        (issue.collocations || []).forEach(function (c) { allIds.push(c.id); });
+        (issue.dailyCollocations || []).forEach(function (dc) { allIds.push(dc.id); });
+        (issue.adverbs || []).forEach(function (adv) { allIds.push(adv.id); });
+        (issue.dailyConversations || []).forEach(function (cv) { allIds.push(cv.id); });
+
+        var masteredCount = allIds.filter(function (id) { return !!state.masteredIds[id]; }).length;
+        var totalCount = allIds.length || 23;
+        var pct = Math.round((masteredCount / totalCount) * 100);
+
+        document.getElementById("study-progress-bar").style.width = pct + "%";
+        document.getElementById("study-progress-text").textContent = masteredCount + " / " + totalCount;
+        document.getElementById("masthead-mastery").textContent = masteredCount + " / " + totalCount;
+        document.getElementById("btn-filter-unmastered").textContent = (jp ? "未習得のみ表示：" : "僅看未掌握：") + (state.onlyUnmastered ? "開" : "關");
+        document.getElementById("btn-filter-unmastered").className =
+          "touch-btn px-4 py-2 rounded-md text-sm font-semibold " +
+          (state.onlyUnmastered ? "bg-[#171513] text-[#FCF9F2]" : "bg-[#ECE4D3] text-[#4A453E] hover:bg-[#dfd5c0]");
+
+        // 1. Render Vocab (5 items)
+        var vocabList = (issue.vocab || []).filter(function (v) {
+          return !state.onlyUnmastered || !state.masteredIds[v.id];
+        });
+        var vocabContainer = document.getElementById("vocab-list-container");
+        if (vocabList.length === 0) {
+          vocabContainer.innerHTML = '<div class="col-span-full bg-[#FCF9F2] hairline-border p-6 text-center text-base text-[#2B593F] font-bold">太棒了！本期 5 個時事單字已全數標記掌握。</div>';
+        } else {
+          vocabContainer.innerHTML = vocabList.map(function (v, idx) {
+            var mastered = !!state.masteredIds[v.id];
+            var bookmarked = !!state.bookmarkedIds[v.id];
+            var speaking = state.speakingId === v.id;
+            var meaningText = jp ? (v.meaningJp || v.meaning) : v.meaning;
+            return '<div class="bg-[#FCF9F2] hairline-border rounded-sm p-5 sm:p-6 newspaper-shadow flex flex-col justify-between ' + (mastered ? 'opacity-80 border-[#2B593F]/40' : '') + '">' +
+              '<div>' +
+                '<div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-[#ECE4D3]">' +
+                  '<div>' +
+                    '<div class="flex items-baseline gap-2 flex-wrap">' +
+                      '<span class="font-mono text-sm text-[#8C2318] font-bold">0' + (idx + 1) + '</span>' +
+                      '<h4 class="font-jp text-2xl font-bold text-[#171513]">' + escapeHtml(v.word) + '</h4>' +
+                      '<span class="text-sm text-[#8C2318] font-semibold">【' + escapeHtml(v.reading) + '】</span>' +
+                    '</div>' +
+                    '<div class="text-sm text-[#696257] mt-1 ' + (jp ? 'font-jp' : '') + '">' + escapeHtml(v.pos) + ' ｜ <strong class="text-[#171513]">' + escapeHtml(meaningText) + '</strong></div>' +
+                  '</div>' +
+                  '<div class="flex items-center gap-1.5 shrink-0">' +
+                    '<button type="button" data-speak-text="' + escapeHtml(v.word + "。" + v.examplePlain) + '" data-speak-id="' + escapeHtml(v.id) + '" data-speak-rate="0.9" class="touch-btn px-3 py-2 rounded-md border border-[#CFC5B1] text-sm font-semibold hover:bg-[#171513] hover:text-[#FCF9F2]" title="朗讀單字與例句">' +
+                      (speaking ? '● 播放中' : '🔊 朗讀') +
+                    '</button>' +
+                    '<button type="button" data-bookmark-id="' + escapeHtml(v.id) + '" class="touch-btn px-3 py-2 rounded-md border text-sm font-semibold ' + (bookmarked ? 'bg-[#1D3557] text-[#FCF9F2] border-[#1D3557]' : 'border-[#CFC5B1] text-[#4A453E] hover:border-[#1D3557]') + '">' +
+                      (bookmarked ? '★ 已藏' : '☆ 收藏') +
+                    '</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="bg-[#ECE4D3]/65 px-3.5 py-2.5 rounded text-sm mb-3.5">' +
+                  '<span class="font-bold text-[#8C2318]">' + (jp ? '接続・助詞：' : '前後接續與助詞：') + '</span>' +
+                  '<span class="font-jp font-semibold text-[#171513]">' + escapeHtml(v.continuation) + '</span>' +
+                '</div>' +
+                '<div class="font-jp text-base sm:text-lg leading-loose text-[#171513] mb-2.5">' +
+                  (v.exampleHtml || escapeHtml(v.examplePlain)) +
+                '</div>' +
+                (jp ? '' :
+                  '<div class="zh-translation-block text-sm sm:text-base text-[#4A453E] leading-relaxed mb-2.5">' +
+                    escapeHtml(v.exampleZh) +
+                  '</div>'
+                ) +
+              '</div>' +
+              '<div class="pt-3 mt-2 border-t border-[#ECE4D3] flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#696257]">' +
+                '<span>' + (jp ? '出典：' : '語料出處：') + escapeHtml(v.sourceNote || "新聞語料") + '</span>' +
+                '<button type="button" data-master-id="' + escapeHtml(v.id) + '" class="touch-btn shrink-0 px-3.5 py-1.5 rounded-md font-bold ' + (mastered ? 'bg-[#2B593F] text-[#FCF9F2]' : 'bg-[#ECE4D3] text-[#171513] hover:bg-[#2B593F] hover:text-[#FCF9F2]') + '">' +
+                  (mastered ? (jp ? '✓ 習得済' : '✓ 已掌握') : (jp ? '習得済みにする' : '標記已掌握')) +
+                '</button>' +
+              '</div>' +
+            '</div>';
+          }).join("");
+        }
+
+        // 2. Render Grammar (1 item + Interactive Quiz)
+        var g = issue.grammar;
+        var grammarContainer = document.getElementById("grammar-container");
+        if (g && (!state.onlyUnmastered || !state.masteredIds[g.id])) {
+          var gMastered = !!state.masteredIds[g.id];
+          var gBookmarked = !!state.bookmarkedIds[g.id];
+          var gMeaning = jp ? (g.meaningJp || g.meaning) : g.meaning;
+          var gNuance = jp ? (g.nuanceJp || g.nuance) : g.nuance;
+
+          var exHtml = (g.examples || []).map(function (ex, i) {
+            var exSpeakId = g.id + "-ex-" + i;
+            var isSpeakingEx = state.speakingId === exSpeakId;
+            return '<div class="bg-[#F6F1E7] p-4 sm:p-5 rounded border border-[#ECE4D3]">' +
+              '<div class="flex items-center justify-between gap-2 mb-2">' +
+                '<span class="font-mono text-sm font-bold text-[#8C2318]">' + (jp ? '実例文 0' : '真實新聞例句 0') + (i + 1) + '</span>' +
+                '<button type="button" data-speak-text="' + escapeHtml(ex.plain) + '" data-speak-id="' + exSpeakId + '" data-speak-rate="0.9" class="touch-btn px-3.5 py-1.5 rounded-md border border-[#CFC5B1] bg-[#FCF9F2] text-sm font-semibold hover:bg-[#171513] hover:text-[#FCF9F2]">' +
+                  (isSpeakingEx ? '● 朗讀中' : '🔊 朗讀例句') +
+                '</button>' +
+              '</div>' +
+              '<p class="font-jp text-base sm:text-lg leading-loose text-[#171513]">' + (ex.html || escapeHtml(ex.plain)) + '</p>' +
+              (jp ? '' : '<p class="zh-translation-block text-sm sm:text-base text-[#4A453E] mt-2 leading-relaxed">' + escapeHtml(ex.zh) + '</p>') +
+            '</div>';
+          }).join("");
+
+          var quizHtml = "";
+          if (g.quiz) {
+            var qPrompt = jp ? (g.quiz.promptJp || g.quiz.prompt) : g.quiz.prompt;
+            var qExplain = jp ? (g.quiz.explanationJp || g.quiz.explanation) : g.quiz.explanation;
+            var optsHtml = g.quiz.options.map(function (opt, oIdx) {
+              var selected = state.quizSelected === oIdx;
+              var isCorrect = oIdx === g.quiz.correctIndex;
+              var cls = "border-[#CFC5B1] bg-[#FCF9F2] text-[#171513] hover:border-[#171513]";
+              if (state.quizSelected !== null) {
+                if (isCorrect) {
+                  cls = "border-[#2B593F] bg-[#2B593F] text-[#FCF9F2]";
+                } else if (selected && !isCorrect) {
+                  cls = "border-[#8C2318] bg-[#8C2318] text-[#FCF9F2]";
+                }
+              }
+              return '<button type="button" data-quiz-option="' + oIdx + '" class="touch-btn px-4 py-2.5 rounded-md border text-base font-jp font-bold ' + cls + '">' +
+                escapeHtml(opt) +
+              '</button>';
+            }).join("");
+
+            var feedbackHtml = "";
+            if (state.quizSelected !== null) {
+              var right = state.quizSelected === g.quiz.correctIndex;
+              feedbackHtml = '<div class="mt-3.5 p-4 rounded text-sm sm:text-base leading-relaxed ' + (jp ? 'font-jp ' : '') + (right ? 'bg-[#2B593F]/10 text-[#2B593F] border border-[#2B593F]/30' : 'bg-[#8C2318]/10 text-[#8C2318] border border-[#8C2318]/30') + '">' +
+                '<strong>' + (right ? (jp ? '✓ 正解です！' : '✓ 答對了！') : (jp ? '✕ 接続助詞を再確認しましょう：' : '✕ 再留意助詞接續：')) + '</strong> ' + escapeHtml(qExplain) +
+              '</div>';
+            }
+
+            quizHtml = '<div class="mt-6 pt-5 border-t border-[#CFC5B1]">' +
+              '<p class="text-base font-bold text-[#171513] mb-3 ' + (jp ? 'font-jp' : '') + '">' + escapeHtml(qPrompt) + '</p>' +
+              '<div class="flex flex-wrap gap-2.5">' + optsHtml + '</div>' +
+              feedbackHtml +
+            '</div>';
+          }
+
+          grammarContainer.innerHTML =
+            '<div class="bg-[#FCF9F2] hairline-border border-t-4 border-t-[#8C2318] rounded-sm p-5 sm:p-7 newspaper-shadow">' +
+              '<div class="flex flex-wrap items-start justify-between gap-3 pb-4 mb-4 border-b border-[#ECE4D3]">' +
+                '<div>' +
+                  '<span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#8C2318]">' + escapeHtml(g.level) + '</span>' +
+                  '<h4 class="font-jp text-2xl sm:text-3xl font-bold text-[#171513] mt-1">' + escapeHtml(g.pattern) + '</h4>' +
+                  '<p class="text-base font-semibold text-[#4A453E] mt-1.5 ' + (jp ? 'font-jp' : '') + '">' + (jp ? '意味：' : '意思：') + escapeHtml(gMeaning) + '</p>' +
+                '</div>' +
+                '<div class="flex items-center gap-2">' +
+                  '<button type="button" data-bookmark-id="' + escapeHtml(g.id) + '" class="touch-btn px-3.5 py-2 rounded-md border text-sm font-bold ' + (gBookmarked ? 'bg-[#1D3557] text-[#FCF9F2] border-[#1D3557]' : 'border-[#CFC5B1] text-[#4A453E]') + '">' +
+                    (gBookmarked ? '★ 已收藏文法' : '☆ 收藏文法') +
+                  '</button>' +
+                  '<button type="button" data-master-id="' + escapeHtml(g.id) + '" class="touch-btn px-4 py-2 rounded-md text-sm font-bold ' + (gMastered ? 'bg-[#2B593F] text-[#FCF9F2]' : 'bg-[#ECE4D3] text-[#171513] hover:bg-[#2B593F] hover:text-[#FCF9F2]') + '">' +
+                    (gMastered ? (jp ? '✓ 習得済' : '✓ 已掌握') : (jp ? '習得済みにする' : '標記已掌握')) +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">' +
+                '<div class="bg-[#ECE4D3]/65 p-4 rounded text-sm sm:text-base leading-relaxed">' +
+                  '<div class="font-bold text-[#8C2318] mb-1.5">' + (jp ? '接続ルール' : '接續規則') + '</div>' +
+                  '<div class="font-jp font-semibold text-[#171513]">' + escapeHtml(g.continuation) + '</div>' +
+                '</div>' +
+                '<div class="bg-[#ECE4D3]/65 p-4 rounded text-sm sm:text-base leading-relaxed">' +
+                  '<div class="font-bold text-[#1D3557] mb-1.5">' + (jp ? 'ニュアンスと報道での用法' : '母語語感與新聞用法解析') + '</div>' +
+                  '<div class="text-[#171513] ' + (jp ? 'font-jp' : '') + '">' + escapeHtml(gNuance) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="space-y-4">' + exHtml + '</div>' +
+              quizHtml +
+            '</div>';
+        } else {
+          grammarContainer.innerHTML = '<div class="bg-[#FCF9F2] hairline-border p-6 text-center text-base text-[#2B593F] font-bold">本期核心 N2 文法已標記掌握！</div>';
+        }
+
+        // 3. Render Collocations (5 items)
+        var colList = (issue.collocations || []).filter(function (c) {
+          return !state.onlyUnmastered || !state.masteredIds[c.id];
+        });
+        var colContainer = document.getElementById("collocation-list-container");
+        if (colList.length === 0) {
+          colContainer.innerHTML = '<div class="col-span-full bg-[#FCF9F2] hairline-border p-6 text-center text-base text-[#2B593F] font-bold">太棒了！本期 5 個新聞搭配詞已全數標記掌握。</div>';
+        } else {
+          colContainer.innerHTML = colList.map(function (c, idx) {
+            var mastered = !!state.masteredIds[c.id];
+            var bookmarked = !!state.bookmarkedIds[c.id];
+            var speaking = state.speakingId === c.id;
+            var cMeaning = jp ? (c.meaningJp || c.meaning) : c.meaning;
+            var cTip = jp ? (c.tipJp || c.tip) : c.tip;
+            return '<div class="bg-[#FCF9F2] hairline-border rounded-sm p-5 newspaper-shadow flex flex-col justify-between ' + (mastered ? 'opacity-80 border-[#2B593F]/40' : '') + '">' +
+              '<div>' +
+                '<div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-[#ECE4D3]">' +
+                  '<div>' +
+                    '<span class="font-mono text-xs font-bold text-[#1D3557]">COLLOCATION 0' + (idx + 1) + '</span>' +
+                    '<h4 class="font-jp text-xl font-bold text-[#171513] mt-0.5">' + escapeHtml(c.phrase) + '</h4>' +
+                    '<div class="text-sm text-[#696257] mt-1 ' + (jp ? 'font-jp' : '') + '">' + escapeHtml(c.reading) + ' ｜ <strong class="text-[#171513]">' + escapeHtml(cMeaning) + '</strong></div>' +
+                  '</div>' +
+                  '<div class="flex items-center gap-1.5 shrink-0">' +
+                    '<button type="button" data-speak-text="' + escapeHtml(c.phrase + "。" + c.examplePlain) + '" data-speak-id="' + escapeHtml(c.id) + '" data-speak-rate="0.9" class="touch-btn px-3 py-2 rounded-md border border-[#CFC5B1] text-sm font-semibold hover:bg-[#171513] hover:text-[#FCF9F2]">' +
+                      (speaking ? '●' : '🔊') +
+                    '</button>' +
+                    '<button type="button" data-bookmark-id="' + escapeHtml(c.id) + '" class="touch-btn px-3 py-2 rounded-md border text-sm font-semibold ' + (bookmarked ? 'bg-[#1D3557] text-[#FCF9F2] border-[#1D3557]' : 'border-[#CFC5B1] text-[#4A453E]') + '">' +
+                      (bookmarked ? '★' : '☆') +
+                    '</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="bg-[#1D3557]/5 border border-[#1D3557]/20 px-3 py-2 rounded text-sm font-jp font-bold text-[#1D3557] mb-3">' +
+                  escapeHtml(c.structure) +
+                '</div>' +
+                '<p class="text-sm sm:text-base text-[#4A453E] leading-relaxed mb-3 ' + (jp ? 'font-jp' : '') + '">' + escapeHtml(cTip) + '</p>' +
+                '<div class="bg-[#F6F1E7] p-3.5 rounded text-sm sm:text-base">' +
+                  '<p class="font-jp font-semibold text-[#171513] leading-relaxed">「' + escapeHtml(c.examplePlain) + '」</p>' +
+                  (jp ? '' : '<p class="zh-translation-block text-sm text-[#696257] mt-1.5">' + escapeHtml(c.exampleZh) + '</p>') +
+                '</div>' +
+              '</div>' +
+              '<div class="pt-3 mt-3 border-t border-[#ECE4D3] flex justify-end">' +
+                '<button type="button" data-master-id="' + escapeHtml(c.id) + '" class="touch-btn px-3.5 py-1.5 rounded-md text-sm font-bold ' + (mastered ? 'bg-[#2B593F] text-[#FCF9F2]' : 'bg-[#ECE4D3] text-[#171513] hover:bg-[#2B593F] hover:text-[#FCF9F2]') + '">' +
+                  (mastered ? (jp ? '✓ 習得済' : '✓ 已掌握') : (jp ? '習得済みにする' : '標記已掌握')) +
+                '</button>' +
+              '</div>' +
+            '</div>';
+          }).join("");
+        }
+
+        // 4. Render Everyday Conversational Collocations (5 items)
+        var dailyColList = (issue.dailyCollocations || []).filter(function (dc) {
+          return !state.onlyUnmastered || !state.masteredIds[dc.id];
+        });
+        var dailyColContainer = document.getElementById("daily-collocation-list-container");
+        if (dailyColContainer) {
+          if (!issue.dailyCollocations || issue.dailyCollocations.length === 0) {
+            dailyColContainer.innerHTML = '<div class="col-span-full bg-[#FCF9F2] hairline-border p-5 text-center text-sm text-[#696257]">此舊刊期尚未收錄日常生活搭配詞。</div>';
+          } else if (dailyColList.length === 0) {
+            dailyColContainer.innerHTML = '<div class="col-span-full bg-[#FCF9F2] hairline-border p-6 text-center text-base text-[#2B593F] font-bold">太棒了！本期 5 個日常生活化搭配詞已全數標記掌握。</div>';
+          } else {
+            dailyColContainer.innerHTML = dailyColList.map(function (dc, idx) {
+              var mastered = !!state.masteredIds[dc.id];
+              var bookmarked = !!state.bookmarkedIds[dc.id];
+              var speaking = state.speakingId === dc.id;
+              var dcMeaning = jp ? (dc.meaningJp || dc.meaning) : dc.meaning;
+              var dcTip = jp ? (dc.tipJp || dc.tip) : dc.tip;
+              var dcScene = jp ? (dc.sceneJp || dc.scene || "日常") : (dc.scene || "日常會話");
+              return '<div class="bg-[#FCF9F2] hairline-border border-t-2 border-t-[#2B593F] rounded-sm p-5 newspaper-shadow flex flex-col justify-between ' + (mastered ? 'opacity-80 border-[#2B593F]/40' : '') + '">' +
+                '<div>' +
+                  '<div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-[#ECE4D3]">' +
+                    '<div>' +
+                      '<div class="flex flex-wrap items-center gap-2">' +
+                        '<span class="font-mono text-xs font-bold text-[#2B593F]">DAILY 0' + (idx + 1) + '</span>' +
+                        '<span class="px-2 py-0.5 rounded text-xs font-bold bg-[#2B593F]/10 text-[#2B593F]">' + escapeHtml(dcScene) + '</span>' +
+                      '</div>' +
+                      '<h4 class="font-jp text-xl font-bold text-[#171513] mt-1">' + escapeHtml(dc.phrase) + '</h4>' +
+                      '<div class="text-sm text-[#696257] mt-1 ' + (jp ? 'font-jp' : '') + '">' + escapeHtml(dc.reading) + ' ｜ <strong class="text-[#171513]">' + escapeHtml(dcMeaning) + '</strong></div>' +
+                    '</div>' +
+                    '<div class="flex items-center gap-1.5 shrink-0">' +
+                      '<button type="button" data-speak-text="' + escapeHtml(dc.phrase + "。" + dc.examplePlain) + '" data-speak-id="' + escapeHtml(dc.id) + '" data-speak-rate="0.9" class="touch-btn px-3 py-2 rounded-md border border-[#CFC5B1] text-sm font-semibold hover:bg-[#171513] hover:text-[#FCF9F2]">' +
+                        (speaking ? '●' : '🔊') +
+                      '</button>' +
+                      '<button type="button" data-bookmark-id="' + escapeHtml(dc.id) + '" class="touch-btn px-3 py-2 rounded-md border text-sm font-semibold ' + (bookmarked ? 'bg-[#1D3557] text-[#FCF9F2] border-[#1D3557]' : 'border-[#CFC5B1] text-[#4A453E]') + '">' +
+                        (bookmarked ? '★' : '☆') +
+                      '</button>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="bg-[#2B593F]/8 border border-[#2B593F]/25 px-3 py-2 rounded text-sm font-jp font-bold text-[#2B593F] mb-3">' +
+                    escapeHtml(dc.structure) +
+                  '</div>' +
+                  '<p class="text-sm sm:text-base text-[#4A453E] leading-relaxed mb-3 ' + (jp ? 'font-jp' : '') + '">' + escapeHtml(dcTip) + '</p>' +
+                  '<div class="bg-[#F6F1E7] p-3.5 rounded text-sm sm:text-base">' +
+                    '<p class="font-jp font-semibold text-[#171513] leading-relaxed">「' + escapeHtml(dc.examplePlain) + '」</p>' +
+                    (jp ? '' : '<p class="zh-translation-block text-sm text-[#696257] mt-1.5">' + escapeHtml(dc.exampleZh) + '</p>') +
+                  '</div>' +
+                '</div>' +
+                '<div class="pt-3 mt-3 border-t border-[#ECE4D3] flex justify-end">' +
+                  '<button type="button" data-master-id="' + escapeHtml(dc.id) + '" class="touch-btn px-3.5 py-1.5 rounded-md text-sm font-bold ' + (mastered ? 'bg-[#2B593F] text-[#FCF9F2]' : 'bg-[#ECE4D3] text-[#171513] hover:bg-[#2B593F] hover:text-[#FCF9F2]') + '">' +
+                    (mastered ? (jp ? '✓ 習得済' : '✓ 已掌握') : (jp ? '習得済みにする' : '標記已掌握')) +
+                  '</button>' +
+                '</div>' +
+              '</div>';
+            }).join("");
+          }
+        }
+
+        // 5. Render Practical Japanese Adverbs (5 items)
+        var advList = (issue.adverbs || []).filter(function (adv) {
+          return !state.onlyUnmastered || !state.masteredIds[adv.id];
+        });
+        var advContainer = document.getElementById("adverb-list-container");
+        if (advContainer) {
+          if (!issue.adverbs || issue.adverbs.length === 0) {
+            advContainer.innerHTML = '<div class="col-span-full bg-[#FCF9F2] hairline-border p-5 text-center text-sm text-[#696257]">此舊刊期尚未收錄副詞單元。</div>';
+          } else if (advList.length === 0) {
+            advContainer.innerHTML = '<div class="col-span-full bg-[#FCF9F2] hairline-border p-6 text-center text-base text-[#2B593F] font-bold">太棒了！本期 5 個實戰副詞已全數標記掌握。</div>';
+          } else {
+            advContainer.innerHTML = advList.map(function (adv, idx) {
+              var mastered = !!state.masteredIds[adv.id];
+              var bookmarked = !!state.bookmarkedIds[adv.id];
+              var speaking = state.speakingId === adv.id;
+              var advMeaning = jp ? (adv.meaningJp || adv.meaning) : adv.meaning;
+              var advTip = jp ? (adv.tipJp || adv.tip) : adv.tip;
+              var advCat = jp ? (adv.categoryJp || adv.category || "副詞") : (adv.category || "副詞");
+              return '<div class="bg-[#FCF9F2] hairline-border border-t-2 border-t-[#8A5A19] rounded-sm p-5 newspaper-shadow flex flex-col justify-between ' + (mastered ? 'opacity-80 border-[#2B593F]/40' : '') + '">' +
+                '<div>' +
+                  '<div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-[#ECE4D3]">' +
+                    '<div>' +
+                      '<div class="flex flex-wrap items-center gap-2">' +
+                        '<span class="font-mono text-xs font-bold text-[#8A5A19]">ADVERB 0' + (idx + 1) + '</span>' +
+                        '<span class="px-2 py-0.5 rounded text-xs font-bold bg-[#8A5A19]/10 text-[#8A5A19]">' + escapeHtml(advCat) + '</span>' +
+                      '</div>' +
+                      '<h4 class="font-jp text-xl font-bold text-[#171513] mt-1">' + escapeHtml(adv.word) + '</h4>' +
+                      '<div class="text-sm text-[#696257] mt-1 ' + (jp ? 'font-jp' : '') + '">' + escapeHtml(adv.reading) + ' ｜ <strong class="text-[#171513]">' + escapeHtml(advMeaning) + '</strong></div>' +
+                    '</div>' +
+                    '<div class="flex items-center gap-1.5 shrink-0">' +
+                      '<button type="button" data-speak-text="' + escapeHtml(adv.word.replace(/（[^）]*）/g, "") + "。" + adv.examplePlain) + '" data-speak-id="' + escapeHtml(adv.id) + '" data-speak-rate="0.9" class="touch-btn px-3 py-2 rounded-md border border-[#CFC5B1] text-sm font-semibold hover:bg-[#171513] hover:text-[#FCF9F2]">' +
+                        (speaking ? '●' : '🔊') +
+                      '</button>' +
+                      '<button type="button" data-bookmark-id="' + escapeHtml(adv.id) + '" class="touch-btn px-3 py-2 rounded-md border text-sm font-semibold ' + (bookmarked ? 'bg-[#1D3557] text-[#FCF9F2] border-[#1D3557]' : 'border-[#CFC5B1] text-[#4A453E]') + '">' +
+                        (bookmarked ? '★' : '☆') +
+                      '</button>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="bg-[#8A5A19]/8 border border-[#8A5A19]/25 px-3 py-2 rounded text-sm font-jp font-bold text-[#8A5A19] mb-3">' +
+                    '<span class="font-semibold">' + (jp ? '呼応・接続：' : '呼應與搭配：') + '</span>' + escapeHtml(adv.cooccurrence) +
+                  '</div>' +
+                  '<p class="text-sm sm:text-base text-[#4A453E] leading-relaxed mb-3 ' + (jp ? 'font-jp' : '') + '">' + escapeHtml(advTip) + '</p>' +
+                  '<div class="bg-[#F6F1E7] p-3.5 rounded text-sm sm:text-base">' +
+                    '<p class="font-jp font-semibold text-[#171513] leading-loose">' + (adv.exampleHtml || escapeHtml(adv.examplePlain)) + '</p>' +
+                    (jp ? '' : '<p class="zh-translation-block text-sm text-[#696257] mt-1.5">' + escapeHtml(adv.exampleZh) + '</p>') +
+                  '</div>' +
+                '</div>' +
+                '<div class="pt-3 mt-3 border-t border-[#ECE4D3] flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#696257]">' +
+                  '<span>' + (jp ? '出典：' : '語料出處：') + escapeHtml(adv.sourceNote || "新聞・辭典語料") + '</span>' +
+                  '<button type="button" data-master-id="' + escapeHtml(adv.id) + '" class="touch-btn shrink-0 px-3.5 py-1.5 rounded-md text-sm font-bold ' + (mastered ? 'bg-[#2B593F] text-[#FCF9F2]' : 'bg-[#ECE4D3] text-[#171513] hover:bg-[#2B593F] hover:text-[#FCF9F2]') + '">' +
+                    (mastered ? (jp ? '✓ 習得済' : '✓ 已掌握') : (jp ? '習得済みにする' : '標記已掌握')) +
+                  '</button>' +
+                '</div>' +
+              '</div>';
+            }).join("");
+          }
+        }
+
+        // 6. Render Everyday Japanese Conversations (2 dialogues)
+        var convList = (issue.dailyConversations || []).filter(function (cv) {
+          return !state.onlyUnmastered || !state.masteredIds[cv.id];
+        });
+        var convContainer = document.getElementById("conversation-list-container");
+        if (convContainer) {
+          if (!issue.dailyConversations || issue.dailyConversations.length === 0) {
+            convContainer.innerHTML = '<div class="col-span-full bg-[#FCF9F2] hairline-border p-5 text-center text-sm text-[#696257]">此舊刊期尚未收錄日常實境會話。</div>';
+          } else if (convList.length === 0) {
+            convContainer.innerHTML = '<div class="col-span-full bg-[#FCF9F2] hairline-border p-6 text-center text-base text-[#2B593F] font-bold">太棒了！本期 2 則日本日常實境會話已全數標記掌握。</div>';
+          } else {
+            convContainer.innerHTML = convList.map(function (cv, idx) {
+              var mastered = !!state.masteredIds[cv.id];
+              var bookmarked = !!state.bookmarkedIds[cv.id];
+              var speakingAll = state.speakingId === cv.id;
+              var cvScene = jp ? (cv.sceneJp || cv.scene || "日常会話") : (cv.scene || "日常會話");
+              var cvReg = jp ? (cv.registerJp || cv.register || "丁寧語") : (cv.register || "日常口語");
+              var cvTitle = jp ? (cv.titleJp || cv.title) : cv.title;
+              var cvNote = jp ? (cv.noteJp || cv.note) : cv.note;
+              var fullAudioText = (cv.lines || []).map(function (ln) { return ln.jpPlain; }).join("。 ");
+
+              var linesHtml = (cv.lines || []).map(function (ln, lIdx) {
+                var lineSpeakId = cv.id + "-ln-" + lIdx;
+                var speakingLine = state.speakingId === lineSpeakId;
+                var spkLabel = jp ? (ln.speakerJp || ln.speaker) : ln.speaker;
+                var isFirstSpeaker = lIdx % 2 === 0;
+                return '<div class="p-3.5 rounded border ' + (isFirstSpeaker ? 'bg-[#F6F1E7] border-[#ECE4D3]' : 'bg-[#FCF9F2] border-[#5B3A5E]/20') + '">' +
+                  '<div class="flex items-start justify-between gap-2">' +
+                    '<div class="flex-1">' +
+                      '<span class="inline-block text-xs font-bold px-2 py-0.5 rounded mb-1.5 ' + (isFirstSpeaker ? 'bg-[#171513] text-[#FCF9F2]' : 'bg-[#5B3A5E] text-[#FCF9F2]') + '">' + escapeHtml(spkLabel) + '</span>' +
+                      '<p class="font-jp text-base sm:text-lg leading-loose text-[#171513]">' + (ln.jpHtml || escapeHtml(ln.jpPlain)) + '</p>' +
+                      (jp ? '' : '<p class="zh-translation-block text-sm text-[#4A453E] mt-1 leading-relaxed">' + escapeHtml(ln.zh) + '</p>') +
+                    '</div>' +
+                    '<button type="button" data-speak-text="' + escapeHtml(ln.jpPlain) + '" data-speak-id="' + escapeHtml(lineSpeakId) + '" data-speak-rate="0.9" class="touch-btn shrink-0 px-2.5 py-1.5 rounded-md border border-[#CFC5B1] bg-[#FCF9F2] text-xs sm:text-sm font-semibold hover:bg-[#171513] hover:text-[#FCF9F2]" title="朗讀單句">' +
+                      (speakingLine ? '●' : '🔊') +
+                    '</button>' +
+                  '</div>' +
+                '</div>';
+              }).join("");
+
+              return '<div class="bg-[#FCF9F2] hairline-border border-t-4 border-t-[#5B3A5E] rounded-sm p-5 sm:p-6 newspaper-shadow flex flex-col justify-between ' + (mastered ? 'opacity-80 border-[#2B593F]/40' : '') + '">' +
+                '<div>' +
+                  '<div class="flex flex-wrap items-start justify-between gap-2 pb-3.5 mb-4 border-b border-[#ECE4D3]">' +
+                    '<div>' +
+                      '<div class="flex flex-wrap items-center gap-2">' +
+                        '<span class="font-mono text-xs font-bold text-[#5B3A5E]">DIALOGUE 0' + (idx + 1) + '</span>' +
+                        '<span class="px-2 py-0.5 rounded text-xs font-bold bg-[#5B3A5E]/10 text-[#5B3A5E]">' + escapeHtml(cvScene) + '</span>' +
+                        '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-[#ECE4D3] text-[#4A453E]">' + escapeHtml(cvReg) + '</span>' +
+                      '</div>' +
+                      '<h4 class="' + (jp ? 'font-jp' : 'font-editorial') + ' text-xl font-bold text-[#171513] mt-1.5">' + escapeHtml(cvTitle) + '</h4>' +
+                    '</div>' +
+                    '<div class="flex items-center gap-1.5 shrink-0">' +
+                      '<button type="button" data-speak-text="' + escapeHtml(fullAudioText) + '" data-speak-id="' + escapeHtml(cv.id) + '" data-speak-rate="0.9" class="touch-btn px-3 py-2 rounded-md border border-[#5B3A5E] text-sm font-bold text-[#5B3A5E] hover:bg-[#5B3A5E] hover:text-[#FCF9F2]" title="朗讀整段會話">' +
+                        (speakingAll ? '● 播放中' : '🔊 整段朗讀') +
+                      '</button>' +
+                      '<button type="button" data-bookmark-id="' + escapeHtml(cv.id) + '" class="touch-btn px-3 py-2 rounded-md border text-sm font-semibold ' + (bookmarked ? 'bg-[#1D3557] text-[#FCF9F2] border-[#1D3557]' : 'border-[#CFC5B1] text-[#4A453E]') + '">' +
+                        (bookmarked ? '★' : '☆') +
+                      '</button>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="space-y-3 mb-4">' + linesHtml + '</div>' +
+                  '<div class="bg-[#5B3A5E]/8 border border-[#5B3A5E]/25 px-3.5 py-2.5 rounded text-sm mb-3">' +
+                    '<div class="font-bold text-[#5B3A5E] mb-1">' + (jp ? '会話の決め手・ポイント：' : '母語者口語亮點：') + '<span class="font-jp text-[#171513]">' + escapeHtml(cv.keyPhrase || "") + '</span></div>' +
+                    '<p class="text-[#4A453E] leading-relaxed ' + (jp ? 'font-jp' : '') + '">' + escapeHtml(cvNote) + '</p>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="pt-3 mt-1 border-t border-[#ECE4D3] flex justify-end">' +
+                  '<button type="button" data-master-id="' + escapeHtml(cv.id) + '" class="touch-btn px-3.5 py-1.5 rounded-md text-sm font-bold ' + (mastered ? 'bg-[#2B593F] text-[#FCF9F2]' : 'bg-[#ECE4D3] text-[#171513] hover:bg-[#2B593F] hover:text-[#FCF9F2]') + '">' +
+                    (mastered ? (jp ? '✓ 習得済' : '✓ 已掌握') : (jp ? '習得済みにする' : '標記已掌握')) +
+                  '</button>' +
+                '</div>' +
+              '</div>';
+            }).join("");
+          }
+        }
+      }
+
+      // Render Slide-Over Wordbook Drawer
+      function renderWordbookDrawer() {
+        var listEl = document.getElementById("wordbook-items");
+        var entries = collectBookmarkedEntries();
+        if (entries.length === 0) {
+          listEl.innerHTML =
+            '<div class="text-center py-12 text-sm text-[#696257] leading-relaxed">' +
+              '<p class="font-editorial text-lg text-[#171513] font-bold mb-2">尚未收藏任何詞彙或句型</p>' +
+              '<p>在下方「每日日語精進副刊」點擊「☆ 收藏」，即可將重點單字、文法與搭配詞集中收納於此，隨時複習或匯出。</p>' +
+            '</div>';
+          return;
+        }
+
+        listEl.innerHTML = entries.map(function (item) {
+          return '<div class="bg-[#F6F1E7] hairline-border rounded-md p-4">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div>' +
+                '<span class="text-xs font-bold uppercase tracking-wider text-[#8C2318]">' + escapeHtml(item.typeLabel) + ' ・ ' + escapeHtml(item.issueId) + '</span>' +
+                '<h4 class="font-jp text-lg font-bold text-[#171513] mt-0.5">' + escapeHtml(item.title) + ' <span class="text-sm font-normal text-[#696257]">' + escapeHtml(item.reading) + '</span></h4>' +
+                '<p class="text-sm text-[#171513] font-semibold mt-1">' + escapeHtml(item.meaning) + '</p>' +
+              '</div>' +
+              '<button type="button" data-bookmark-id="' + escapeHtml(item.id) + '" class="touch-btn px-3 py-1 text-sm font-semibold text-[#8C2318] hover:underline shrink-0">移除</button>' +
+            '</div>' +
+            '<p class="text-sm font-jp text-[#4A453E] mt-2.5 pt-2 border-t border-[#ECE4D3]">接續：' + escapeHtml(item.rule) + '</p>' +
+            '<p class="text-sm font-jp text-[#171513] mt-1.5 leading-relaxed">例：' + escapeHtml(item.example) + '</p>' +
+          '</div>';
+        }).join("");
+      }
+
+      function collectBookmarkedEntries() {
+        var results = [];
+        var seen = {};
+        state.issues.forEach(function (iss) {
+          (iss.vocab || []).forEach(function (v) {
+            if (state.bookmarkedIds[v.id] && !seen[v.id]) {
+              seen[v.id] = true;
+              results.push({
+                id: v.id,
+                issueId: iss.id,
+                typeLabel: "單字",
+                title: v.word,
+                reading: "【" + v.reading + "】",
+                meaning: v.meaning,
+                rule: v.continuation,
+                example: v.examplePlain
+              });
+            }
+          });
+          if (iss.grammar && state.bookmarkedIds[iss.grammar.id] && !seen[iss.grammar.id]) {
+            var g = iss.grammar;
+            seen[g.id] = true;
+            results.push({
+              id: g.id,
+              issueId: iss.id,
+              typeLabel: "N2 文法",
+              title: g.pattern,
+              reading: "",
+              meaning: g.meaning,
+              rule: g.continuation,
+              example: (g.examples && g.examples[0]) ? g.examples[0].plain : ""
+            });
+          }
+          (iss.collocations || []).forEach(function (c) {
+            if (state.bookmarkedIds[c.id] && !seen[c.id]) {
+              seen[c.id] = true;
+              results.push({
+                id: c.id,
+                issueId: iss.id,
+                typeLabel: "新聞搭配詞",
+                title: c.phrase,
+                reading: "【" + c.reading + "】",
+                meaning: c.meaning,
+                rule: c.structure,
+                example: c.examplePlain
+              });
+            }
+          });
+          (iss.dailyCollocations || []).forEach(function (dc) {
+            if (state.bookmarkedIds[dc.id] && !seen[dc.id]) {
+              seen[dc.id] = true;
+              results.push({
+                id: dc.id,
+                issueId: iss.id,
+                typeLabel: "生活搭配詞",
+                title: dc.phrase,
+                reading: "【" + dc.reading + "】",
+                meaning: dc.meaning,
+                rule: dc.structure,
+                example: dc.examplePlain
+              });
+            }
+          });
+          (iss.adverbs || []).forEach(function (adv) {
+            if (state.bookmarkedIds[adv.id] && !seen[adv.id]) {
+              seen[adv.id] = true;
+              results.push({
+                id: adv.id,
+                issueId: iss.id,
+                typeLabel: "副詞",
+                title: adv.word,
+                reading: "【" + adv.reading + "】",
+                meaning: adv.meaning,
+                rule: adv.cooccurrence,
+                example: adv.examplePlain
+              });
+            }
+          });
+          (iss.dailyConversations || []).forEach(function (cv) {
+            if (state.bookmarkedIds[cv.id] && !seen[cv.id]) {
+              seen[cv.id] = true;
+              results.push({
+                id: cv.id,
+                issueId: iss.id,
+                typeLabel: "日常會話",
+                title: cv.title,
+                reading: "【" + (cv.scene || "日常") + "】",
+                meaning: cv.keyPhrase || "",
+                rule: cv.note || "",
+                example: (cv.lines && cv.lines[0]) ? cv.lines[0].jpPlain : ""
+              });
+            }
+          });
+        });
+        return results;
+      }
+
+      function renderAll() {
+        renderHeaderAndPreferences();
+        renderSectionA();
+        renderSectionB();
+        renderSectionC();
+        renderWordbookDrawer();
+        if (typeof lucide !== "undefined" && lucide.createIcons) {
+          lucide.createIcons();
+        }
+      }
+
+      function buildDailySopPrompt() {
+        return [
+          "請扮演我的專屬「日經時事・日本語朝刊」主編（JLPT N2 程度），檢索今日最新日本經濟與社會新聞，嚴格依據以下 4 個官方來源與 SOP 產出一份可直接匯入我網頁的 JSON 物件：",
+          "1. 資料來源：(1) NHK 官方新聞 (news.web.nhk) (2) Nikkei Business 官方新聞 (business.nikkei.com) (3) 日本經濟新聞 (www.nikkei.com) (4) 朝日新聞 (www.asahi.com)。",
+          "2. 市場匯率（market）：包含最新 usdJpy、jpyTwd（數字）、jpyTwdDisplay、jpyTwdChange、eurJpy、fxSummary、fxSummaryJp、fxDateRange、fxChartLabels、fxChartValues。",
+          "3. 雙語完整支援：每則新聞附 headlineJp/subheadlineJp/summaryPointsJp；四大影響附 badgeJp/levelJp/headlineJp/summaryJp/actionsJp；單字文法搭配詞附 meaningJp/nuanceJp/tipJp/promptJp/explanationJp，供各區一鍵切換日文原文。",
+          "4. 日語學習規範（嚴禁自創 AI 日文）：挑選 5 個新聞單字（含讀音、詞性、前後接續助詞、真實日本新聞或字典例句）、1 個 N2 重點文法（含接續、語感、2 句真實例句與 1 題三選一測驗）、5 個新聞高頻搭配詞（collocations）、5 個日常生活化搭配詞（dailyCollocations，附生活情境 scene/sceneJp 與道地口語例句）、5 個實戰副詞（adverbs，附分類 category/categoryJp、呼應句尾規則 cooccurrence、語感提示 tip/tipJp 與附振假名之真實例句）、2 則日本日常實境會話（dailyConversations，每則 4 句自然母語對話，附場景、語體、振假名、中譯與口語重點）。",
+          "5. 請輸出符合 { id, dateLabel, market, stories, impacts, vocab, grammar, collocations, dailyCollocations, adverbs, dailyConversations } 欄位的純 JSON。"
+        ].join("\n");
+      }
+
+      function bindEvents() {
+        document.getElementById("btn-refresh-data").addEventListener("click", function () {
+          refreshChronicleData();
+        });
+
+        document.getElementById("btn-toggle-all-jp").addEventListener("click", function () {
+          var nextOn = !(state.jpMode.news && state.jpMode.impact && state.jpMode.study);
+          state.jpMode.news = nextOn;
+          state.jpMode.impact = nextOn;
+          state.jpMode.study = nextOn;
+          savePersistedState();
+          renderAll();
+          renderMarketAndChart();
+          showToast(nextOn ? "已將全頁切換為「日文原文模式」！" : "已將全頁切換回「中譯導讀模式」！");
+        });
+
+        document.getElementById("btn-toggle-furigana").addEventListener("click", function () {
+          state.showFurigana = !state.showFurigana;
+          savePersistedState();
+          renderHeaderAndPreferences();
+        });
+
+        document.getElementById("btn-toggle-translation").addEventListener("click", function () {
+          state.showTranslation = !state.showTranslation;
+          savePersistedState();
+          renderHeaderAndPreferences();
+        });
+
+        document.getElementById("btn-toggle-fontsize").addEventListener("click", function () {
+          state.largeFont = !state.largeFont;
+          savePersistedState();
+          renderHeaderAndPreferences();
+          showToast(state.largeFont ? "已切換為「特大字級」" : "已切換為「舒適大字」");
+        });
+
+        document.getElementById("issue-selector").addEventListener("change", function (e) {
+          switchToIssue(e.target.value);
+        });
+
+        document.getElementById("btn-prev-issue").addEventListener("click", function () {
+          var idx = state.issues.findIndex(function (iss) { return iss.id === state.currentIssueId; });
+          if (idx >= 0 && idx < state.issues.length - 1) {
+            switchToIssue(state.issues[idx + 1].id);
+          }
+        });
+
+        document.getElementById("btn-next-issue").addEventListener("click", function () {
+          var idx = state.issues.findIndex(function (iss) { return iss.id === state.currentIssueId; });
+          if (idx > 0) {
+            switchToIssue(state.issues[idx - 1].id);
+          }
+        });
+
+        document.getElementById("btn-jump-latest").addEventListener("click", function () {
+          if (state.issues.length > 0) {
+            switchToIssue(state.issues[0].id);
+          }
+        });
+
+        // Wordbook modal controls
+        var wordbookModal = document.getElementById("modal-wordbook");
+        document.getElementById("btn-open-wordbook").addEventListener("click", function () {
+          renderWordbookDrawer();
+          wordbookModal.classList.remove("hidden");
+        });
+        document.getElementById("btn-close-wordbook").addEventListener("click", function () {
+          wordbookModal.classList.add("hidden");
+        });
+        document.getElementById("wordbook-backdrop").addEventListener("click", function () {
+          wordbookModal.classList.add("hidden");
+        });
+
+        document.getElementById("btn-copy-wordbook").addEventListener("click", function () {
+          var entries = collectBookmarkedEntries();
+          if (entries.length === 0) {
+            showToast("收藏本目前是空的，請先收藏單字或搭配詞。");
+            return;
+          }
+          var text = entries.map(function (it, i) {
+            return (i + 1) + ". [" + it.typeLabel + " / " + it.issueId + "] " + it.title + " " + it.reading + " — " + it.meaning + "\n   接續：" + it.rule + "\n   例句：" + it.example;
+          }).join("\n\n");
+          copyTextSafe(text, "已複製 " + entries.length + " 筆收藏筆記至剪貼簿！");
+        });
+
+        document.getElementById("btn-clear-wordbook").addEventListener("click", function () {
+          state.bookmarkedIds = {};
+          savePersistedState();
+          renderAll();
+          showToast("已清空收藏本。");
+        });
+
+        // Importer modal controls
+        var importerModal = document.getElementById("modal-importer");
+        document.getElementById("btn-open-importer").addEventListener("click", function () {
+          importerModal.classList.remove("hidden");
+        });
+        document.getElementById("btn-close-importer").addEventListener("click", function () {
+          importerModal.classList.add("hidden");
+        });
+        document.getElementById("importer-backdrop").addEventListener("click", function () {
+          importerModal.classList.add("hidden");
+        });
+
+        document.getElementById("btn-copy-sop-prompt").addEventListener("click", function () {
+          copyTextSafe(buildDailySopPrompt(), "已複製專屬每日新聞 AI 指令！");
+        });
+
+        document.getElementById("btn-load-sample-template").addEventListener("click", function () {
+          var sample = JSON.stringify(state.issues[0] || {}, null, 2);
+          document.getElementById("json-import-textarea").value = sample;
+          showToast("已填入標準 JSON 結構範本，可修改日期與內容後匯入。");
+        });
+
+        document.getElementById("btn-submit-import").addEventListener("click", function () {
+          var raw = document.getElementById("json-import-textarea").value.trim();
+          if (!raw) {
+            showToast("請先貼上 JSON 內容。");
+            return;
+          }
+          try {
+            var parsed = JSON.parse(raw);
+            if (!parsed.id || !parsed.dateLabel || !Array.isArray(parsed.stories) || parsed.stories.length === 0) {
+              showToast("JSON 格式缺少必要欄位（id, dateLabel, stories）。");
+              return;
+            }
+            var existingIdx = state.issues.findIndex(function (x) { return x.id === parsed.id; });
+            if (existingIdx >= 0) {
+              state.issues[existingIdx] = parsed;
+            } else {
+              state.issues.unshift(parsed);
+            }
+            state.issues = sortIssuesDescending(state.issues);
+            savePersistedState();
+            importerModal.classList.add("hidden");
+            switchToIssue(parsed.id);
+          } catch (e) {
+            showToast("JSON 語法解析失敗，請確認括號與引號格式完整。");
+          }
+        });
+
+        document.getElementById("calc-jpy-slider").addEventListener("input", function (e) {
+          state.taxCalc.untaxedJpy = Number(e.target.value) || 50000;
+          renderTaxCalculator();
+        });
+
+        document.getElementById("btn-filter-unmastered").addEventListener("click", function () {
+          state.onlyUnmastered = !state.onlyUnmastered;
+          renderSectionC();
+        });
+
+        document.addEventListener("click", function (e) {
+          var sectionJpBtn = e.target.closest("[data-toggle-section-jp]");
+          if (sectionJpBtn) {
+            var sec = sectionJpBtn.getAttribute("data-toggle-section-jp");
+            if (sec === "news" || sec === "impact" || sec === "study") {
+              state.jpMode[sec] = !state.jpMode[sec];
+              savePersistedState();
+              renderAll();
+              if (sec === "news") renderMarketAndChart();
+              var secNames = { news: "§1 三社要聞", impact: "§2 生活影響", study: "§3 日語副刊" };
+              showToast(secNames[sec] + (state.jpMode[sec] ? " 已切換為日文原文" : " 已切換回雙語導讀"));
+            }
+            return;
+          }
+
+          var scrollBtn = e.target.closest("[data-scroll-to]");
+          if (scrollBtn) {
+            var targetId = scrollBtn.getAttribute("data-scroll-to");
+            if (targetId === "top") {
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            } else {
+              var el = document.getElementById(targetId);
+              if (el) el.scrollIntoView({ behavior: "smooth" });
+            }
+            return;
+          }
+
+          var sourceBtn = e.target.closest("[data-source-filter]");
+          if (sourceBtn) {
+            state.sourceFilter = sourceBtn.getAttribute("data-source-filter");
+            renderSectionA();
+            return;
+          }
+
+          var selectStoryBtn = e.target.closest("[data-select-story]");
+          if (selectStoryBtn) {
+            state.leadStoryId = selectStoryBtn.getAttribute("data-select-story");
+            renderSectionA();
+            var leadEl = document.getElementById("lead-story-container");
+            if (leadEl) leadEl.scrollIntoView({ behavior: "smooth", block: "start" });
+            return;
+          }
+
+          var impactBtn = e.target.closest("[data-impact-filter]");
+          if (impactBtn) {
+            state.impactFilter = impactBtn.getAttribute("data-impact-filter");
+            renderSectionB();
+            return;
+          }
+
+          var presetBtn = e.target.closest("[data-jpy-preset]");
+          if (presetBtn) {
+            var val = Number(presetBtn.getAttribute("data-jpy-preset")) || 50000;
+            state.taxCalc.untaxedJpy = val;
+            var slider = document.getElementById("calc-jpy-slider");
+            if (slider) slider.value = String(val);
+            renderTaxCalculator();
+            return;
+          }
+
+          var taxRateBtn = e.target.closest("[data-tax-rate]");
+          if (taxRateBtn) {
+            state.taxCalc.taxRate = Number(taxRateBtn.getAttribute("data-tax-rate")) || 0.10;
+            renderTaxCalculator();
+            return;
+          }
+
+          var speakBtn = e.target.closest("[data-speak-text]");
+          if (speakBtn) {
+            var txt = speakBtn.getAttribute("data-speak-text");
+            var sid = speakBtn.getAttribute("data-speak-id");
+            var srate = Number(speakBtn.getAttribute("data-speak-rate")) || 1.0;
+            speakJapanese(txt, sid, srate);
+            return;
+          }
+
+          var stopBtn = e.target.closest("[data-stop-speech]");
+          if (stopBtn) {
+            stopSpeech();
+            return;
+          }
+
+          var masterBtn = e.target.closest("[data-master-id]");
+          if (masterBtn) {
+            var mid = masterBtn.getAttribute("data-master-id");
+            state.masteredIds[mid] = !state.masteredIds[mid];
+            savePersistedState();
+            renderSectionC();
+            return;
+          }
+
+          var bookmarkBtn = e.target.closest("[data-bookmark-id]");
+          if (bookmarkBtn) {
+            var bid = bookmarkBtn.getAttribute("data-bookmark-id");
+            state.bookmarkedIds[bid] = !state.bookmarkedIds[bid];
+            savePersistedState();
+            renderAll();
+            showToast(state.bookmarkedIds[bid] ? "已加入個人收藏本！" : "已從收藏本移除。");
+            return;
+          }
+
+          var quizBtn = e.target.closest("[data-quiz-option]");
+          if (quizBtn) {
+            state.quizSelected = Number(quizBtn.getAttribute("data-quiz-option"));
+            renderSectionC();
+          }
+        });
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") {
+            wordbookModal.classList.add("hidden");
+            importerModal.classList.add("hidden");
+          }
+        });
+
+        if ('speechSynthesis' in window) {
+          refreshJapaneseVoice();
+          if (typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+            window.speechSynthesis.onvoiceschanged = refreshJapaneseVoice;
+          }
+        }
+      }
+
+      window.addEventListener("DOMContentLoaded", function () {
+        loadPersistedState();
+        bindEvents();
+        renderAll();
+        renderMarketAndChart();
+        updateSyncTimestamp();
+        if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+          refreshChronicleData(true);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

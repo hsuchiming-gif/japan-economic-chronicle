@@ -1,0 +1,15 @@
+{
+  "name": "japan-economic-chronicle",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-public.mjs",
+    "generate": "node scripts/generate-daily-issue.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "@netlify/blobs": "^10.0.0",
+    "@netlify/functions": "^5.0.0"
+  }
+}

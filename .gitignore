@@ -1,0 +1,6 @@
+.netlify
+.DS_Store
+Thumbs.db
+node_modules
+public
+netlify/functions/_seed-issues.json

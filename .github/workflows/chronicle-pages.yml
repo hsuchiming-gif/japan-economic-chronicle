@@ -1,0 +1,103 @@
+name: Daily Chronicle Update & GitHub Pages Deploy
+
+on:
+  push:
+    branches: ["main", "master"]
+  schedule:
+    # 02:00 & 02:30 UTC = 10:00 & 10:30 AM Asia/Taipei (idempotent retry)
+    - cron: "0 2 * * *"
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+    inputs:
+      generate_today:
+        description: "產生今日新刊期（若今日已存在則自動跳過）"
+        required: false
+        type: boolean
+        default: true
+      force:
+        description: "強制重新覆寫今日刊期"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "chronicle-pages"
+  cancel-in-progress: false
+
+jobs:
+  update-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+
+      - name: Generate today's issue (schedule / manual trigger)
+        if: >-
+          github.event_name == 'schedule' ||
+          (github.event_name == 'workflow_dispatch' && inputs.generate_today)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FORCE_RUN: ${{ inputs.force }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::warning::GEMINI_API_KEY secret is not configured yet. Skipping AI generation and deploying existing issues."
+            exit 0
+          fi
+          npm ci --omit=optional
+          if [ "$FORCE_RUN" = "true" ]; then
+            node scripts/generate-daily-issue.mjs --force
+          else
+            node scripts/generate-daily-issue.mjs
+          fi
+
+      - name: Commit & push updated issues
+        if: >-
+          github.event_name == 'schedule' ||
+          (github.event_name == 'workflow_dispatch' && inputs.generate_today)
+        run: |
+          if ! git diff --quiet data/issues.js; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/issues.js
+            TODAY=$(TZ=Asia/Taipei date +%Y-%m-%d)
+            git commit -m "chore(chronicle): auto-update issue ${TODAY}"
+            git pull --rebase
+            git push
+          else
+            echo "No changes to data/issues.js."
+          fi
+
+      - name: Build static site (public/)
+        run: node scripts/build-public.mjs
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: update-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
