@@ -702,7 +702,7 @@
         <div class="bg-[#2B593F]/10 p-4 rounded border border-[#2B593F]/30 text-[#171513]">
           <strong class="block mb-1 text-[#2B593F]">自動排程已支援多刊期存檔</strong>
           <p class="text-sm leading-relaxed">
-            雲端系統（Netlify Scheduled Functions ＋ AI Gateway）將於每日台北時間 10:00（即使電腦未開機）自動檢索 NHK、Nikkei Business、日本經濟新聞、朝日新聞最新報導並存入雲端資料庫，所有舊日期皆完整保留於報頭左上角的「刊期下拉選單」中。開啟網頁會自動同步，隨時點擊頂端綠色的「更新資料」按鈕亦可立即刷新最新刊期。
+            雲端系統（GitHub Actions ＋ GitHub Pages）將於每日台北時間自動檢索 NHK、Nikkei Business、日本經濟新聞、朝日新聞最新報導並發佈更新，所有舊日期皆完整保留於報頭左上角的「刊期下拉選單」中。開啟網頁會自動同步，隨時點擊頂端綠色的「更新資料」按鈕亦可立即刷新最新刊期。
           </p>
         </div>
 
@@ -1007,14 +1007,12 @@
         }
       }
 
-      // Cache-Busting Refresh Handler (GitHub Pages / static hosts load ./data/issues.js directly; Netlify tries /api/issues first)
+      // Cache-Busting Refresh Handler (GitHub Pages loads ./data/issues.js directly)
       function refreshChronicleData(silent) {
         if (state.isRefreshing) return;
         if (!silent) setRefreshLoading(true);
         var ts = Date.now();
-        var apiUrl = "/api/issues?t=" + ts;
         var cacheBustUrl = "./data/issues.js?t=" + ts;
-        var isNetlifyHost = /\.netlify\.app$/i.test(window.location.hostname || "");
 
         function fetchStaticIssues() {
           return fetch(cacheBustUrl, { cache: "no-store" })
@@ -1034,22 +1032,7 @@
         }
 
         if (window.location.protocol === "http:" || window.location.protocol === "https:") {
-          var loader = isNetlifyHost
-            ? fetch(apiUrl, { cache: "no-store" })
-                .then(function (res) {
-                  if (!res.ok) throw new Error("API HTTP " + res.status);
-                  return res.json();
-                })
-                .then(function (payload) {
-                  var list = Array.isArray(payload) ? payload : (payload && Array.isArray(payload.issues) ? payload.issues : null);
-                  if (!Array.isArray(list) || list.length === 0) throw new Error("Empty API issues");
-                  window.CHRONICLE_ISSUES = list;
-                  applyRefreshedIssues(list, !!silent);
-                })
-                .catch(fetchStaticIssues)
-            : fetchStaticIssues();
-
-          loader
+          fetchStaticIssues()
             .catch(function () {
               if (!silent) {
                 showToast("重新載入網頁中以取得最新資料...");
