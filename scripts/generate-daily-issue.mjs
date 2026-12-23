@@ -361,32 +361,47 @@ ${JSON.stringify(recentUsedItems)}
   const genAI = new GoogleGenAI({ apiKey });
   const modelCandidates = [
     "gemini-3.8-flash",
-    "gemini-2.5-flash",
     "gemini-flash-latest",
+    "gemini-3.5-flash-lite",
+    "gemini-flash-lite-latest",
   ];
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   let rawOutput = "";
   let modelUsed = "";
   let lastError = null;
 
   for (const candidate of modelCandidates) {
-    try {
-      const resp = await genAI.models.generateContent({
-        model: candidate,
-        contents: prompt,
-        config: {
-          responseMimeType: "application/json",
-          temperature: 0.35,
-        },
-      });
-      rawOutput = resp.text || "";
-      if (rawOutput.trim()) {
-        modelUsed = candidate;
-        break;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const resp = await genAI.models.generateContent({
+          model: candidate,
+          contents: prompt,
+          config: {
+            responseMimeType: "application/json",
+            temperature: 0.35,
+          },
+        });
+        rawOutput = resp.text || "";
+        if (rawOutput.trim()) {
+          modelUsed = candidate;
+          break;
+        }
+      } catch (err) {
+        lastError = err;
+        const msg = String(err?.message || err);
+        const status = err?.status;
+        const isNotFound = status === 404 || msg.includes("404") || msg.includes("NOT_FOUND");
+        const isTransient = status === 503 || status === 429 || status === 500 || msg.includes("503") || msg.includes("UNAVAILABLE") || msg.includes("429");
+        console.warn(`[chronicle] Model ${candidate} (attempt ${attempt}/2) failed:`, msg);
+        if (isNotFound || !isTransient || attempt === 2) {
+          break;
+        }
+        const delayMs = attempt * 15000;
+        console.log(`[chronicle] Waiting ${delayMs / 1000}s before retrying ${candidate}...`);
+        await sleep(delayMs);
       }
-    } catch (err) {
-      lastError = err;
-      console.warn(`[chronicle] Model ${candidate} failed, trying next:`, err?.message || err);
     }
+    if (rawOutput.trim()) break;
   }
 
   if (!rawOutput.trim()) {
