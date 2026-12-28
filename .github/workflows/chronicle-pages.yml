@@ -4,10 +4,12 @@ on:
   push:
     branches: ["main", "master"]
   schedule:
-    # 01:17, 01:47 & 03:17 UTC = 09:17, 09:47 & 11:17 AM Asia/Taipei (off-peak minutes + idempotent retry)
+    # 01:17, 01:47, 03:17, 05:17, 07:17 UTC = 09:17, 09:47, 11:17, 13:17, 15:17 Asia/Taipei (off-peak + idempotent retries)
     - cron: "17 1 * * *"
     - cron: "47 1 * * *"
     - cron: "17 3 * * *"
+    - cron: "17 5 * * *"
+    - cron: "17 7 * * *"
   workflow_dispatch:
     inputs:
       generate_today:
@@ -33,6 +35,7 @@ concurrency:
 jobs:
   update-and-build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -64,6 +67,9 @@ jobs:
             node scripts/generate-daily-issue.mjs
           fi
 
+      - name: Build & validate static site (public/)
+        run: node scripts/build-public.mjs
+
       - name: Commit & push updated issues
         if: >-
           github.event_name == 'schedule' ||
@@ -80,9 +86,6 @@ jobs:
           else
             echo "No changes to data/issues.js."
           fi
-
-      - name: Build static site (public/)
-        run: node scripts/build-public.mjs
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5

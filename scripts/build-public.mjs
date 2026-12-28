@@ -31,7 +31,7 @@ for (const dir of dirsToCopy) {
 // Disable Jekyll processing on GitHub Pages
 fs.writeFileSync(path.join(publicDir, ".nojekyll"), "", "utf8");
 
-// Parse static data/issues.js into a bundled JSON seed for Netlify Functions
+// Validate static data/issues.js integrity before GitHub Pages deploy
 const issuesPath = path.join(root, "data", "issues.js");
 const raw = fs.readFileSync(issuesPath, "utf8");
 const jsonText = raw
@@ -42,11 +42,10 @@ const parsed = JSON.parse(jsonText);
 if (!Array.isArray(parsed) || parsed.length === 0) {
   throw new Error("data/issues.js must contain a non-empty array");
 }
-
-const seedOut = path.join(root, "netlify", "functions", "_seed-issues.json");
-fs.mkdirSync(path.dirname(seedOut), { recursive: true });
-fs.writeFileSync(seedOut, JSON.stringify(parsed), "utf8");
+if (!parsed[0]?.id || !Array.isArray(parsed[0]?.stories) || parsed[0].stories.length < 4) {
+  throw new Error("Latest issue in data/issues.js is missing required stories");
+}
 
 console.log(
-  `Built public/ and bundled ${parsed.length} seed issue(s). Latest: ${parsed[0].id}`
+  `Built public/ for GitHub Pages and validated ${parsed.length} issue(s). Latest: ${parsed[0].id}`
 );

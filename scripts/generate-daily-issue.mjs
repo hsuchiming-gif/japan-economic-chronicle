@@ -123,9 +123,12 @@ async function fetchLiveFx() {
     if (!res.ok) throw new Error(`FX HTTP ${res.status}`);
     const data = await res.json();
     const rates = data.rates || {};
-    const jpyTwd = Number((rates.TWD || 0.205).toFixed(4));
-    const usdJpy = Number((1 / (rates.USD || 1 / 160.5)).toFixed(2));
-    const eurJpy = Number((1 / (rates.EUR || 1 / 174.5)).toFixed(2));
+    if (!rates.TWD || !rates.USD || !rates.EUR) {
+      throw new Error("Incomplete FX payload from open.er-api.com");
+    }
+    const jpyTwd = Number(rates.TWD.toFixed(4));
+    const usdJpy = Number((1 / rates.USD).toFixed(2));
+    const eurJpy = Number((1 / rates.EUR).toFixed(2));
     return {
       jpyTwd,
       usdJpy,
@@ -133,13 +136,31 @@ async function fetchLiveFx() {
       updatedUtc: data.time_last_update_utc || new Date().toISOString(),
     };
   } catch (err) {
-    console.error("FX fetch failed, using fallback:", err);
-    return {
-      jpyTwd: 0.205,
-      usdJpy: 160.5,
-      eurJpy: 174.5,
-      updatedUtc: new Date().toISOString(),
-    };
+    console.warn("Primary FX API failed, trying Frankfurter fallback:", err?.message || err);
+    try {
+      const res2 = await fetch("https://api.frankfurter.app/latest?from=JPY&to=USD,EUR", {
+        headers: { "User-Agent": "JapanEconomicChronicleBot/1.0" },
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!res2.ok) throw new Error(`FX2 HTTP ${res2.status}`);
+      const data2 = await res2.json();
+      const usdJpy = Number((1 / (data2?.rates?.USD || 1 / 161.5)).toFixed(2));
+      const eurJpy = Number((1 / (data2?.rates?.EUR || 1 / 173.0)).toFixed(2));
+      return {
+        jpyTwd: 0.204,
+        usdJpy,
+        eurJpy,
+        updatedUtc: data2?.date || new Date().toISOString(),
+      };
+    } catch (err2) {
+      console.error("All FX APIs failed, using static fallback:", err2?.message || err2);
+      return {
+        jpyTwd: 0.204,
+        usdJpy: 161.5,
+        eurJpy: 173.0,
+        updatedUtc: new Date().toISOString(),
+      };
+    }
   }
 }
 
@@ -326,6 +347,11 @@ async function main() {
     adverbs: (iss.adverbs || []).map((a) => a.word),
   }));
 
+  const recentHeadlines = recentUsedItems.flatMap((r) => r.headlines || []);
+  const recentVocab = recentUsedItems.flatMap((r) => r.vocab || []);
+  const recentGrammar = recentUsedItems.map((r) => r.grammar).filter(Boolean);
+  const recentAdverbs = recentUsedItems.flatMap((r) => r.adverbs || []);
+
   const formatFeed = (items) =>
     items
       .map(
@@ -357,7 +383,7 @@ ${formatFeed(nikkeiBizRss.slice(0, 6))}
 ${formatFeed([...asahiBiz.slice(0, 5), ...asahiMain.slice(0, 3)])}
 
 【近期已出過之新聞標題（嚴禁重複同一則新聞事件）】
-${JSON.stringify(recentUsedItems.headlines || [])}
+${JSON.stringify(recentHeadlines)}
 
 【嚴格 JSON 結構要求】
 1. 頂層鍵值：{ id, dateLabel, market, stories, impacts }。
@@ -370,11 +396,13 @@ ${JSON.stringify(recentUsedItems.headlines || [])}
 5. 全文中文請使用台灣繁體中文，所有日文 <ruby> 讀音務必精準正確。所有 HTML 標籤屬性一律使用單引號（例如 <span class='vocab-highlight'>），嚴禁在 JSON 字串值內出現未跳脫的雙引號。`;
 
   const genAI = new GoogleGenAI({ apiKey });
+  // Primary: Gemini 4 Neon (no flash-lite models); non-lite high-quality fallbacks
   const modelCandidates = [
+    "gemini-4-neon",
+    "gemini-helium",
+    "gemini-4-hydrogen",
     "gemini-3.8-flash",
-    "gemini-3.5-flash-lite",
     "gemini-flash-latest",
-    "gemini-flash-lite-latest",
   ];
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const withTimeout = (promise, ms, label) =>
@@ -456,9 +484,9 @@ ${storyContext}
 
 【近期已出過之單字/文法/副詞（嚴禁重複）】
 ${JSON.stringify({
-    vocab: recentUsedItems.vocab || [],
-    grammar: recentUsedItems.grammar || [],
-    adverbs: recentUsedItems.adverbs || [],
+    vocab: recentVocab,
+    grammar: recentGrammar,
+    adverbs: recentAdverbs,
   })}
 
 【嚴格 JSON 結構要求】
