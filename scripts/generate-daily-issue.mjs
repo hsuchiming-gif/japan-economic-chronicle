@@ -396,11 +396,10 @@ ${JSON.stringify(recentHeadlines)}
 5. 全文中文請使用台灣繁體中文，所有日文 <ruby> 讀音務必精準正確。所有 HTML 標籤屬性一律使用單引號（例如 <span class='vocab-highlight'>），嚴禁在 JSON 字串值內出現未跳脫的雙引號。`;
 
   const genAI = new GoogleGenAI({ apiKey });
-  // Primary: Gemini 4 Neon (no flash-lite models); non-lite high-quality fallbacks
+  // Free-tier compatible high-intelligence Gemini 4 & 3.8 models (no flash-lite; gemini-4-neon requires paid tier)
   const modelCandidates = [
-    "gemini-4-neon",
-    "gemini-helium",
     "gemini-4-hydrogen",
+    "gemini-helium",
     "gemini-3.8-flash",
     "gemini-flash-latest",
   ];
@@ -427,7 +426,7 @@ ${JSON.stringify(recentHeadlines)}
                 temperature: 0.35,
               },
             }),
-            95000,
+            180000,
             `${partLabel}/${candidate}`
           );
           const rawOutput = resp.text || "";
@@ -443,8 +442,9 @@ ${JSON.stringify(recentHeadlines)}
           const msg = String(err?.message || err);
           const status = err?.status;
           const isNotFound = status === 404 || msg.includes("404") || msg.includes("NOT_FOUND");
+          const isZeroQuota = msg.includes("limit: 0");
           console.warn(`[chronicle] ${partLabel} ${candidate} (attempt ${attempt}/2) failed:`, msg);
-          if (isNotFound || attempt === 2) {
+          if (isNotFound || isZeroQuota || attempt === 2) {
             break;
           }
           const delayMs = attempt * 10000;
