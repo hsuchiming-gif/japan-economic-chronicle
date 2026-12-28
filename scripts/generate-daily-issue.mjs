@@ -156,6 +156,23 @@ function extractJsonObject(text) {
   return cleaned.slice(start, end + 1);
 }
 
+function parseIssueJson(text) {
+  const jsonStr = extractJsonObject(text);
+  try {
+    return JSON.parse(jsonStr);
+  } catch (firstErr) {
+    // Repair common LLM JSON mistakes: unescaped HTML attribute quotes (e.g. class="vocab-highlight") and trailing commas
+    const repaired = jsonStr
+      .replace(/(<[a-zA-Z][^>\r\n]*?\b(?:class|href|id|style|title|lang|target)=)"([^"\r\n]*)"/g, "$1'$2'")
+      .replace(/,\s*([}\]])/g, "$1");
+    try {
+      return JSON.parse(repaired);
+    } catch {
+      throw firstErr;
+    }
+  }
+}
+
 function ensurePrefix(id, prefix, fallback) {
   const raw = typeof id === "string" && id.trim() ? id.trim() : fallback;
   return raw.startsWith(prefix) ? raw : `${prefix}${raw}`;
@@ -341,7 +358,7 @@ ${JSON.stringify(recentUsedItems)}
 2. market: { usdJpy, jpyTwd (數字 ${fx.jpyTwd}), jpyTwdDisplay ("${fx.jpyTwd.toFixed(4)}"), jpyTwdChange ("${jpyTwdChange}"), highlightLabel, highlightValue, eurJpy, fxSummary (繁體中文), fxSummaryJp (自然日文), fxDateRange, fxChartLabels, fxChartValues }。
 3. stories（必須剛好 4 則，sourceKey 依序為 "NHK", "NIKKEI", "NIKKEI_BIZ", "ASAHI"）：
    - 第 1 則設 hasHeroArt: true, heroImage: "./assets/hero-nihonbashi.png", artCaption, artCaptionJp；其餘設 hasHeroArt: false。
-   - 每則含：id ("${todayId}-..."), sourceKey, sourceBadge, sourceBadgeJp, category, publishedAt, headline, headlineJp, subheadline, subheadlineJp, officialUrl（優先填入該則新聞的官方連結，或對應官方首頁 "https://news.web.nhk" / "https://www.nikkei.com/" / "https://business.nikkei.com/" / "https://www.asahi.com/"）, portalUrl, summaryPoints (3點繁中), summaryPointsJp (3點日文), jpHtml (附精確 <ruby>漢字<rt>ふりがな</rt></ruby> 的 2-3 句日文新聞精讀段落，重點詞用 <span class="vocab-highlight">...</span> 標註), jpPlain (無標籤純日文), zhTranslation (繁中對照)。
+   - 每則含：id ("${todayId}-..."), sourceKey, sourceBadge, sourceBadgeJp, category, publishedAt, headline, headlineJp, subheadline, subheadlineJp, officialUrl（優先填入該則新聞的官方連結，或對應官方首頁 "https://news.web.nhk" / "https://www.nikkei.com/" / "https://business.nikkei.com/" / "https://www.asahi.com/"）, portalUrl, summaryPoints (3點繁中), summaryPointsJp (3點日文), jpHtml (附精確 <ruby>漢字<rt>ふりがな</rt></ruby> 的 2-3 句日文新聞精讀段落，重點詞用 <span class='vocab-highlight'>...</span> 標註), jpPlain (無標籤純日文), zhTranslation (繁中對照)。
 4. impacts（剛好 4 張，category 依序 "fx", "travel", "law", "attitude"）：
    - 每張含：id ("${todayId}-impact-..."), category, badge, badgeJp, jpTag, level, levelJp, levelColor ("crimson"|"navy"|"olive"), headline, headlineJp, summary, summaryJp, actions (2點繁中), actionsJp (2點日文)。
 5. vocab（剛好 5 個新聞單字）：
@@ -356,59 +373,73 @@ ${JSON.stringify(recentUsedItems)}
    - 每項含：id ("${todayId}-adv-..."), category, categoryJp, word, reading, meaning, meaningJp, cooccurrence (呼應與搭配規則), tip, tipJp, exampleHtml (含 <ruby> 與 <strong>), examplePlain, exampleZh, sourceNote。
 10. dailyConversations（剛好 2 則日本人平時真實生活對話，如職場、超商、咖啡廳、電車、餐廳、朋友聚會等）：
    - 每則含：id ("${todayId}-conv-1"/"${todayId}-conv-2"), scene, sceneJp, register, registerJp, title, titleJp, lines (剛好 4 句來回對話，每句含 speaker, speakerJp, jpHtml 附<ruby>, jpPlain, zh), keyPhrase, note, noteJp。
-11. 全文中文請使用台灣繁體中文，所有日文 <ruby> 讀音務必精準正確。`;
+11. 全文中文請使用台灣繁體中文，所有日文 <ruby> 讀音務必精準正確。所有 HTML 標籤屬性一律使用單引號（例如 <span class='vocab-highlight'>），嚴禁在 JSON 字串值內出現未跳脫的雙引號。`;
 
   const genAI = new GoogleGenAI({ apiKey });
   const modelCandidates = [
     "gemini-3.8-flash",
-    "gemini-flash-latest",
     "gemini-3.5-flash-lite",
+    "gemini-flash-latest",
     "gemini-flash-lite-latest",
   ];
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-  let rawOutput = "";
+  const withTimeout = (promise, ms, label) =>
+    Promise.race([
+      promise,
+      new Promise((_, reject) =>
+        setTimeout(() => reject(new Error(`${label} timed out after ${ms / 1000}s`)), ms)
+      ),
+    ]);
+  let issue = null;
   let modelUsed = "";
   let lastError = null;
 
   for (const candidate of modelCandidates) {
     for (let attempt = 1; attempt <= 2; attempt++) {
       try {
-        const resp = await genAI.models.generateContent({
-          model: candidate,
-          contents: prompt,
-          config: {
-            responseMimeType: "application/json",
-            temperature: 0.35,
-          },
-        });
-        rawOutput = resp.text || "";
-        if (rawOutput.trim()) {
-          modelUsed = candidate;
-          break;
+        const resp = await withTimeout(
+          genAI.models.generateContent({
+            model: candidate,
+            contents: prompt,
+            config: {
+              responseMimeType: "application/json",
+              temperature: 0.35,
+            },
+          }),
+          95000,
+          `Model ${candidate}`
+        );
+        const rawOutput = resp.text || "";
+        if (!rawOutput.trim()) {
+          throw new Error("Empty model response");
         }
+        const parsed = parseIssueJson(rawOutput);
+        if (!Array.isArray(parsed.stories) || parsed.stories.length < 4) {
+          throw new Error("Generated issue missing 4 stories");
+        }
+        issue = parsed;
+        modelUsed = candidate;
+        break;
       } catch (err) {
         lastError = err;
         const msg = String(err?.message || err);
         const status = err?.status;
         const isNotFound = status === 404 || msg.includes("404") || msg.includes("NOT_FOUND");
-        const isTransient = status === 503 || status === 429 || status === 500 || msg.includes("503") || msg.includes("UNAVAILABLE") || msg.includes("429");
         console.warn(`[chronicle] Model ${candidate} (attempt ${attempt}/2) failed:`, msg);
-        if (isNotFound || !isTransient || attempt === 2) {
+        if (isNotFound || attempt === 2) {
           break;
         }
-        const delayMs = attempt * 15000;
+        const delayMs = attempt * 10000;
         console.log(`[chronicle] Waiting ${delayMs / 1000}s before retrying ${candidate}...`);
         await sleep(delayMs);
       }
     }
-    if (rawOutput.trim()) break;
+    if (issue) break;
   }
 
-  if (!rawOutput.trim()) {
-    throw lastError || new Error("All Gemini models returned empty output");
+  if (!issue) {
+    throw lastError || new Error("All Gemini models failed to produce valid issue JSON");
   }
-
-  const issue = JSON.parse(extractJsonObject(rawOutput));
 
   // Enforce structural invariants & ID prefixes
   const prefix = `${todayId}-`;
@@ -423,9 +454,6 @@ ${JSON.stringify(recentUsedItems)}
     fxChartValues,
   };
 
-  if (!Array.isArray(issue.stories) || issue.stories.length < 4) {
-    throw new Error("Generated issue missing 4 stories");
-  }
   issue.stories = issue.stories.slice(0, 4).map((st, idx) => ({
     ...st,
     id: ensurePrefix(st.id, prefix, `story-${idx + 1}`),
