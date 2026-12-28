@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { GoogleGenAI } from "@google/genai";
+import { jsonrepair } from "jsonrepair";
 
 const root = process.cwd();
 const issuesPath = path.join(root, "data", "issues.js");
@@ -161,14 +162,19 @@ function parseIssueJson(text) {
   try {
     return JSON.parse(jsonStr);
   } catch (firstErr) {
-    // Repair common LLM JSON mistakes: unescaped HTML attribute quotes (e.g. class="vocab-highlight") and trailing commas
-    const repaired = jsonStr
-      .replace(/(<[a-zA-Z][^>\r\n]*?\b(?:class|href|id|style|title|lang|target)=)"([^"\r\n]*)"/g, "$1'$2'")
-      .replace(/,\s*([}\]])/g, "$1");
+    // Use jsonrepair to fix LLM JSON syntax slips (unescaped quotes, missing colons/commas, trailing commas)
     try {
-      return JSON.parse(repaired);
+      const sanitized = jsonStr.replace(
+        /(<[a-zA-Z][^>\r\n]*?\b(?:class|href|id|style|title|lang|target)=)"([^"\r\n]*)"/g,
+        "$1'$2'"
+      );
+      return JSON.parse(jsonrepair(sanitized));
     } catch {
-      throw firstErr;
+      try {
+        return JSON.parse(jsonrepair(jsonStr));
+      } catch {
+        throw firstErr;
+      }
     }
   }
 }
@@ -328,7 +334,7 @@ async function main() {
       )
       .join("\n");
 
-  const prompt = `你是「日經時事・日本語朝刊」主編（JLPT N2 專業日語與日本財經編譯）。請嚴格根據下方今日即時抓取的官方日本新聞 RSS 與最新匯率數據，產出今日刊期（${dateLabel}，id: "${todayId}"）的完整單一 JSON 物件（不可輸出任何 Markdown 說明文字，只輸出純 JSON）。
+  const newsPrompt = `你是「日經時事・日本語朝刊」主編（JLPT N2 專業日語與日本財經編譯）。請嚴格根據下方今日即時抓取的官方日本新聞 RSS 與最新匯率數據，產出今日刊期（${dateLabel}，id: "${todayId}"）的【新聞與市場篇】純 JSON 物件（不可輸出 Markdown 說明文字，只輸出純 JSON）。
 
 【今日基本資訊】
 - id: "${todayId}"
@@ -350,30 +356,18 @@ ${formatFeed(nikkeiBizRss.slice(0, 6))}
 (4) 朝日新聞（www.asahi.com）：
 ${formatFeed([...asahiBiz.slice(0, 5), ...asahiMain.slice(0, 3)])}
 
-【近期已出過之新聞標題、單字/文法/副詞（嚴禁重複同一則新聞事件或相同詞彙）】
-${JSON.stringify(recentUsedItems)}
+【近期已出過之新聞標題（嚴禁重複同一則新聞事件）】
+${JSON.stringify(recentUsedItems.headlines || [])}
 
-【嚴格 JSON 結構與品質要求】
-1. 頂層鍵值：{ id, dateLabel, market, stories, impacts, vocab, grammar, collocations, dailyCollocations, adverbs, dailyConversations }。
+【嚴格 JSON 結構要求】
+1. 頂層鍵值：{ id, dateLabel, market, stories, impacts }。
 2. market: { usdJpy, jpyTwd (數字 ${fx.jpyTwd}), jpyTwdDisplay ("${fx.jpyTwd.toFixed(4)}"), jpyTwdChange ("${jpyTwdChange}"), highlightLabel, highlightValue, eurJpy, fxSummary (繁體中文), fxSummaryJp (自然日文), fxDateRange, fxChartLabels, fxChartValues }。
 3. stories（必須剛好 4 則，sourceKey 依序為 "NHK", "NIKKEI", "NIKKEI_BIZ", "ASAHI"）：
    - 第 1 則設 hasHeroArt: true, heroImage: "./assets/hero-nihonbashi.png", artCaption, artCaptionJp；其餘設 hasHeroArt: false。
    - 每則含：id ("${todayId}-..."), sourceKey, sourceBadge, sourceBadgeJp, category, publishedAt, headline, headlineJp, subheadline, subheadlineJp, officialUrl（優先填入該則新聞的官方連結，或對應官方首頁 "https://news.web.nhk" / "https://www.nikkei.com/" / "https://business.nikkei.com/" / "https://www.asahi.com/"）, portalUrl, summaryPoints (3點繁中), summaryPointsJp (3點日文), jpHtml (附精確 <ruby>漢字<rt>ふりがな</rt></ruby> 的 2-3 句日文新聞精讀段落，重點詞用 <span class='vocab-highlight'>...</span> 標註), jpPlain (無標籤純日文), zhTranslation (繁中對照)。
 4. impacts（剛好 4 張，category 依序 "fx", "travel", "law", "attitude"）：
    - 每張含：id ("${todayId}-impact-..."), category, badge, badgeJp, jpTag, level, levelJp, levelColor ("crimson"|"navy"|"olive"), headline, headlineJp, summary, summaryJp, actions (2點繁中), actionsJp (2點日文)。
-5. vocab（剛好 5 個新聞單字）：
-   - 每項含：id ("${todayId}-voc-..."), word, reading, pos, meaning, meaningJp, continuation (前後接續詞性與助詞), exampleHtml (含 <ruby> 與 <strong> 標示，必須為道地日本新聞/辭典語句), examplePlain, exampleZh, sourceNote。
-6. grammar（1 個 JLPT N2 核心新聞文法）：
-   - 含：id ("${todayId}-gram-..."), pattern, reading, level ("JLPT N2 核心新聞句型"), meaning, meaningJp, continuation, nuance, nuanceJp, examples (2句，每句含 html 附<ruby>, plain, zh), quiz ({ prompt, promptJp, options (3個選項陣列), correctIndex (0/1/2), explanation, explanationJp })。
-7. collocations（剛好 5 個新聞高頻搭配詞）：
-   - 每項含：id ("${todayId}-col-..."), phrase, reading, structure, meaning, meaningJp, tip, tipJp, examplePlain, exampleZh。
-8. dailyCollocations（剛好 5 個日本母語者日常生活口語搭配詞，自然道地不生硬）：
-   - 每項含：id ("${todayId}-dcol-..."), scene, sceneJp, phrase, reading, structure, meaning, meaningJp, tip, tipJp, examplePlain, exampleZh。
-9. adverbs（剛好 5 個實用副詞，涵蓋呼應副詞與新聞/口語高頻副詞）：
-   - 每項含：id ("${todayId}-adv-..."), category, categoryJp, word, reading, meaning, meaningJp, cooccurrence (呼應與搭配規則), tip, tipJp, exampleHtml (含 <ruby> 與 <strong>), examplePlain, exampleZh, sourceNote。
-10. dailyConversations（剛好 2 則日本人平時真實生活對話，如職場、超商、咖啡廳、電車、餐廳、朋友聚會等）：
-   - 每則含：id ("${todayId}-conv-1"/"${todayId}-conv-2"), scene, sceneJp, register, registerJp, title, titleJp, lines (剛好 4 句來回對話，每句含 speaker, speakerJp, jpHtml 附<ruby>, jpPlain, zh), keyPhrase, note, noteJp。
-11. 全文中文請使用台灣繁體中文，所有日文 <ruby> 讀音務必精準正確。所有 HTML 標籤屬性一律使用單引號（例如 <span class='vocab-highlight'>），嚴禁在 JSON 字串值內出現未跳脫的雙引號。`;
+5. 全文中文請使用台灣繁體中文，所有日文 <ruby> 讀音務必精準正確。所有 HTML 標籤屬性一律使用單引號（例如 <span class='vocab-highlight'>），嚴禁在 JSON 字串值內出現未跳脫的雙引號。`;
 
   const genAI = new GoogleGenAI({ apiKey });
   const modelCandidates = [
@@ -390,56 +384,118 @@ ${JSON.stringify(recentUsedItems)}
         setTimeout(() => reject(new Error(`${label} timed out after ${ms / 1000}s`)), ms)
       ),
     ]);
-  let issue = null;
-  let modelUsed = "";
-  let lastError = null;
 
-  for (const candidate of modelCandidates) {
-    for (let attempt = 1; attempt <= 2; attempt++) {
-      try {
-        const resp = await withTimeout(
-          genAI.models.generateContent({
-            model: candidate,
-            contents: prompt,
-            config: {
-              responseMimeType: "application/json",
-              temperature: 0.35,
-            },
-          }),
-          95000,
-          `Model ${candidate}`
-        );
-        const rawOutput = resp.text || "";
-        if (!rawOutput.trim()) {
-          throw new Error("Empty model response");
+  async function callGeminiJson(promptText, validateFn, partLabel) {
+    let lastError = null;
+    for (const candidate of modelCandidates) {
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const resp = await withTimeout(
+            genAI.models.generateContent({
+              model: candidate,
+              contents: promptText,
+              config: {
+                responseMimeType: "application/json",
+                temperature: 0.35,
+              },
+            }),
+            95000,
+            `${partLabel}/${candidate}`
+          );
+          const rawOutput = resp.text || "";
+          if (!rawOutput.trim()) {
+            throw new Error("Empty model response");
+          }
+          const parsed = parseIssueJson(rawOutput);
+          validateFn(parsed);
+          console.log(`[chronicle] ${partLabel} succeeded with ${candidate} (attempt ${attempt}/2)`);
+          return { data: parsed, model: candidate };
+        } catch (err) {
+          lastError = err;
+          const msg = String(err?.message || err);
+          const status = err?.status;
+          const isNotFound = status === 404 || msg.includes("404") || msg.includes("NOT_FOUND");
+          console.warn(`[chronicle] ${partLabel} ${candidate} (attempt ${attempt}/2) failed:`, msg);
+          if (isNotFound || attempt === 2) {
+            break;
+          }
+          const delayMs = attempt * 10000;
+          console.log(`[chronicle] Waiting ${delayMs / 1000}s before retrying ${candidate}...`);
+          await sleep(delayMs);
         }
-        const parsed = parseIssueJson(rawOutput);
-        if (!Array.isArray(parsed.stories) || parsed.stories.length < 4) {
-          throw new Error("Generated issue missing 4 stories");
-        }
-        issue = parsed;
-        modelUsed = candidate;
-        break;
-      } catch (err) {
-        lastError = err;
-        const msg = String(err?.message || err);
-        const status = err?.status;
-        const isNotFound = status === 404 || msg.includes("404") || msg.includes("NOT_FOUND");
-        console.warn(`[chronicle] Model ${candidate} (attempt ${attempt}/2) failed:`, msg);
-        if (isNotFound || attempt === 2) {
-          break;
-        }
-        const delayMs = attempt * 10000;
-        console.log(`[chronicle] Waiting ${delayMs / 1000}s before retrying ${candidate}...`);
-        await sleep(delayMs);
       }
     }
-    if (issue) break;
+    throw lastError || new Error(`All Gemini models failed for ${partLabel}`);
   }
 
-  if (!issue) {
-    throw lastError || new Error("All Gemini models failed to produce valid issue JSON");
-  }
+  // Part 1: Market, 4 Stories, 4 Impacts
+  const part1 = await callGeminiJson(
+    newsPrompt,
+    (obj) => {
+      if (!obj || typeof obj !== "object") throw new Error("Part 1 is not an object");
+      if (!Array.isArray(obj.stories) || obj.stories.length < 4) {
+        throw new Error("Part 1 missing 4 stories");
+      }
+      if (!Array.isArray(obj.impacts) || obj.impacts.length < 4) {
+        throw new Error("Part 1 missing 4 impacts");
+      }
+    },
+    "Part1(news)"
+  );
+
+  const storyContext = part1.data.stories
+    .slice(0, 4)
+    .map((s, i) => `${i + 1}. [${s.sourceKey}] ${s.headlineJp || s.headline}\n   ${s.jpPlain || ""}`)
+    .join("\n");
+
+  // Part 2: Language Learning Supplement
+  const studyPrompt = `你是「日經時事・日本語朝刊」JLPT N2 日語學習副刊主編。請根據下方今日四則新聞內容，產出今日（${dateLabel}，id: "${todayId}"）的【日語學習副刊】純 JSON 物件（不可輸出 Markdown 說明文字，只輸出純 JSON）。
+
+【今日新聞摘要（請從中取材單字、文法與新聞搭配詞）】
+${storyContext}
+
+【近期已出過之單字/文法/副詞（嚴禁重複）】
+${JSON.stringify({
+    vocab: recentUsedItems.vocab || [],
+    grammar: recentUsedItems.grammar || [],
+    adverbs: recentUsedItems.adverbs || [],
+  })}
+
+【嚴格 JSON 結構要求】
+頂層鍵值：{ vocab, grammar, collocations, dailyCollocations, adverbs, dailyConversations }。
+1. vocab（剛好 5 個新聞單字）：
+   - 每項含：id ("${todayId}-voc-..."), word, reading, pos, meaning, meaningJp, continuation (前後接續詞性與助詞), exampleHtml (含 <ruby> 與 <strong> 標示，必須為道地日本新聞/辭典語句), examplePlain, exampleZh, sourceNote。
+2. grammar（1 個 JLPT N2 核心新聞文法）：
+   - 含：id ("${todayId}-gram-..."), pattern, reading, level ("JLPT N2 核心新聞句型"), meaning, meaningJp, continuation, nuance, nuanceJp, examples (2句，每句含 html 附<ruby>, plain, zh), quiz ({ prompt, promptJp, options (3個選項陣列), correctIndex (0/1/2), explanation, explanationJp })。
+3. collocations（剛好 5 個新聞高頻搭配詞）：
+   - 每項含：id ("${todayId}-col-..."), phrase, reading, structure, meaning, meaningJp, tip, tipJp, examplePlain, exampleZh。
+4. dailyCollocations（剛好 5 個日本母語者日常生活口語搭配詞，自然道地不生硬）：
+   - 每項含：id ("${todayId}-dcol-..."), scene, sceneJp, phrase, reading, structure, meaning, meaningJp, tip, tipJp, examplePlain, exampleZh。
+5. adverbs（剛好 5 個實用副詞，涵蓋呼應副詞與新聞/口語高頻副詞）：
+   - 每項含：id ("${todayId}-adv-..."), category, categoryJp, word, reading, meaning, meaningJp, cooccurrence (呼應與搭配規則), tip, tipJp, exampleHtml (含 <ruby> 與 <strong>), examplePlain, exampleZh, sourceNote。
+6. dailyConversations（剛好 2 則日本人平時真實生活對話，如職場、超商、咖啡廳、電車、餐廳、朋友聚會等）：
+   - 每則含：id ("${todayId}-conv-1"/"${todayId}-conv-2"), scene, sceneJp, register, registerJp, title, titleJp, lines (剛好 4 句來回對話，每句含 speaker, speakerJp, jpHtml 附<ruby>, jpPlain, zh), keyPhrase, note, noteJp。
+7. 全文中文請使用台灣繁體中文，所有日文 <ruby> 讀音務必精準正確。所有 HTML 標籤屬性一律使用單引號，嚴禁在 JSON 字串值內出現未跳脫的雙引號。`;
+
+  const part2 = await callGeminiJson(
+    studyPrompt,
+    (obj) => {
+      if (!obj || typeof obj !== "object") throw new Error("Part 2 is not an object");
+      if (!Array.isArray(obj.vocab) || obj.vocab.length < 5) {
+        throw new Error("Part 2 missing 5 vocab items");
+      }
+      if (!obj.grammar || !Array.isArray(obj.dailyConversations) || obj.dailyConversations.length < 2) {
+        throw new Error("Part 2 missing grammar or dailyConversations");
+      }
+    },
+    "Part2(study)"
+  );
+
+  const modelUsed = `${part1.model} + ${part2.model}`;
+  const issue = {
+    ...part1.data,
+    ...part2.data,
+  };
 
   // Enforce structural invariants & ID prefixes
   const prefix = `${todayId}-`;
