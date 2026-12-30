@@ -396,10 +396,10 @@ ${JSON.stringify(recentHeadlines)}
 5. 全文中文請使用台灣繁體中文，所有日文 <ruby> 讀音務必精準正確。所有 HTML 標籤屬性一律使用單引號（例如 <span class='vocab-highlight'>），嚴禁在 JSON 字串值內出現未跳脫的雙引號。`;
 
   const genAI = new GoogleGenAI({ apiKey });
-  // Free-tier compatible high-intelligence Gemini 4 & 3.8 models (no flash-lite; gemini-4-neon requires paid tier)
+  // Free-tier compatible high-intelligence Gemini 4 & 3.8 models (gemini-helium primary; no flash-lite)
   const modelCandidates = [
-    "gemini-4-hydrogen",
     "gemini-helium",
+    "gemini-4-hydrogen",
     "gemini-3.8-flash",
     "gemini-flash-latest",
   ];
