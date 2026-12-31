@@ -1,5 +1,643 @@
 window.CHRONICLE_ISSUES = [
   {
+    "id": "2027-01-01",
+    "dateLabel": "2027年1月1日（金）第027號",
+    "market": {
+      "usdJpy": "162.47",
+      "jpyTwd": 0.2036,
+      "jpyTwdDisplay": "0.2036",
+      "jpyTwdChange": "+0.30%",
+      "highlightLabel": "1 台幣約換日圓",
+      "highlightValue": "4.91 JPY",
+      "eurJpy": "172.32",
+      "fxSummary": "元旦匯市維持高檔震盪格局，美元兌日圓報 162.47，歐元兌日圓為 172.32。台幣兌日圓方面，1 日圓兌 0.2036 台幣（較前日升值 0.30%），換算 1 台幣約可兌換 4.91 日圓。美股道瓊指數 2026 年封關全年上漲約 3%，市場在 AI 期待與風險疑慮交錯中迎接 2027 年開局。",
+      "fxSummaryJp": "元日の為替市場は高値圏で推移し、ドル円は1ドル＝162.47円、ユーロ円は1ユーロ＝172.32円となっています。台湾ドルに対しては1円＝0.2036台湾ドル（前日比+0.30%）、1台湾ドルあたり約4.91円の水準です。なお、ニューヨーク株式市場のダウ平均株価はAIへの期待と懸念が交錯する中、2026年の年間上昇率がおよそ3%となりました。",
+      "fxDateRange": "12/29 - 01/01",
+      "fxChartLabels": [
+        "12/29",
+        "12/30",
+        "12/31",
+        "01/01"
+      ],
+      "fxChartValues": [
+        0.2034,
+        0.203,
+        0.203,
+        0.2036
+      ]
+    },
+    "stories": [
+      {
+        "id": "2027-01-01-nhk-kodomo-nisa",
+        "sourceKey": "NHK",
+        "sourceBadge": "NHK 官方新聞・經濟",
+        "sourceBadgeJp": "NHKニュース・経済",
+        "category": "金融新制",
+        "publishedAt": "2026-12-31 11:26 JST",
+        "hasHeroArt": true,
+        "heroImage": "./assets/hero-nihonbashi.png",
+        "artCaption": "日本橋金融街迎來 2027 年元旦，「兒童 NISA」新制正式上路。",
+        "artCaptionJp": "2027年の元日を迎えた日本橋の金融街。「こどもNISA」が1月からスタート。",
+        "headline": "日本「兒童 NISA」1 月正式上路！解除年齡限制，0 至 17 歲也能定期定額免稅投資",
+        "headlineJp": "「こどもNISA」 1月から開始へ",
+        "subheadline": "個人投資優遇稅制「NISA」擴大適用範圍，僅限「定期定額投資額度」開放未成年人長期累積資產",
+        "subheadlineJp": "「つみたて投資枠」に限り年齢制限を撤廃、0歳から17歳の未成年も長期の資産形成に利用可能に",
+        "officialUrl": "https://news.web.nhk/newsweb/na/nd-20261231de99628",
+        "portalUrl": "https://news.web.nhk",
+        "summaryPoints": [
+          "日本個人投資免稅制度「NISA」自 2027 年 1 月起正式擴大適用對象。",
+          "針對著眼於長期資產形成的「定期定額投資額度（つみたて投資枠）」，全面取消原有年齡限制。",
+          "0 歲至 17 歲的未成年族群亦可開戶使用，象徵日本家庭金融教育與長期投資進一步向低齡化扎根。"
+        ],
+        "summaryPointsJp": [
+          "個人投資家向けの優遇税制「NISA」が、2027年1月から利用対象を拡大します。",
+          "長期の資産形成を目指す「つみたて投資枠」に限り、年齢制限が撤廃されます。",
+          "0歳から17歳の未成年も利用できるようになり、若年層からの資産形成を後押しします。"
+        ],
+        "jpHtml": "<ruby>個人<rt>こじん</rt></ruby><ruby>投資家<rt>とうしか</rt></ruby><ruby>向<rt>む</rt></ruby>けの<span class='vocab-highlight'><ruby>優遇<rt>ゆうぐう</rt></ruby><ruby>税制<rt>ぜいせい</rt></ruby></span>「NISA」は、1<ruby>月<rt>がつ</rt></ruby>から、<ruby>長期<rt>ちょうき</rt></ruby>の<ruby>資産<rt>しさん</rt></ruby><ruby>形成<rt>けいせい</rt></ruby>を<ruby>目指<rt>めざ</rt></ruby>す「つみたて<ruby>投資<rt>とうし</rt></ruby><ruby>枠<rt>わく</rt></ruby>」に<ruby>限<rt>かぎ</rt></ruby>って<span class='vocab-highlight'><ruby>年齢<rt>ねんれい</rt></ruby><ruby>制限<rt>せいげん</rt></ruby></span>が<span class='vocab-highlight'><ruby>撤廃<rt>てっぱい</rt></ruby></span>されます。これにより、0<ruby>歳<rt>さい</rt></ruby>から17<ruby>歳<rt>さい</rt></ruby>の<ruby>未成年<rt>みせいねん</rt></ruby>も<ruby>利用<rt>りよう</rt></ruby>できるようになります。",
+        "jpPlain": "個人投資家向けの優遇税制「NISA」は、1月から、長期の資産形成を目指す「つみたて投資枠」に限って年齢制限が撤廃されます。これにより、0歳から17歳の未成年も利用できるようになります。",
+        "zhTranslation": "面向個人投資人的免稅優惠制度「NISA」，將從 1 月起僅針對以長期資產形成為目標的「定期定額投資額度」解除年齡限制。如此一來，0 歲至 17 歲的未成年人也將能開始使用。"
+      },
+      {
+        "id": "2027-01-01-nikkei-takaichi-newyear",
+        "sourceKey": "NIKKEI",
+        "sourceBadge": "日本經濟新聞・政經",
+        "sourceBadgeJp": "日本経済新聞・政治",
+        "category": "日本政經",
+        "publishedAt": "2027-01-01 00:00 JST",
+        "hasHeroArt": false,
+        "headline": "日本首相高市早苗發表新年致詞：誓言「推動不間斷的高物價對策」",
+        "headlineJp": "高市早苗首相が年頭所感 「切れ目ない物価高対策に取り組む」",
+        "subheadline": "物價上漲與民生負擔成 2027 年執政核心課題，連任總裁之路面臨三大考驗",
+        "subheadlineJp": "物価高・地方選・閣僚不祥事への対応が、総裁選再選に向けた焦点に",
+        "officialUrl": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1vOXJQTGJNOVVlb1lXcEc4RU1GSFdBR1dTN0k3WTlFbXRuOW5KRFZtUk1mRE1GSkpnQjBHRDByTS1feWFOT1dPN3A0UnRlamhYYlBWdHczeGhtV1p1QnhCSVQwTUh1TXhtdllRZw?oc=5",
+        "portalUrl": "https://www.nikkei.com/",
+        "summaryPoints": [
+          "日本首相高市早苗於 2027 年元旦發表新年致詞（年頭所感），宣示將全力推動「不間斷的高物價對策」。",
+          "日本經濟新聞分析指出，高市內閣今年在邁向自民黨總裁選舉連任的道路上，將面臨三大關卡。",
+          "包括高物價治理成效、地方選舉選情，以及防止閣員醜聞發生，均將左右政權穩定與經濟政策推進。"
+        ],
+        "summaryPointsJp": [
+          "高市早苗首相が2027年の年頭所感を発表し、「切れ目ない物価高対策に取り組む」と表明しました。",
+          "日本経済新聞は、総裁選再選に向けて高市首相が3つの関門に直面していると報じています。",
+          "物価高への対応に加え、地方選の結果や閣僚の不祥事への備えが政権運営の焦点となります。"
+        ],
+        "jpHtml": "<ruby>高市<rt>たかいち</rt></ruby><ruby>早苗<rt>さなえ</rt></ruby><ruby>首相<rt>しゅしょう</rt></ruby>は2027<ruby>年<rt>ねん</rt></ruby>の<span class='vocab-highlight'><ruby>年頭<rt>ねんとう</rt></ruby><ruby>所感<rt>しょかん</rt></ruby></span>で、「<ruby>切<rt>き</rt></ruby>れ<ruby>目<rt>め</rt></ruby>ない<span class='vocab-highlight'><ruby>物価高<rt>ぶっかだか</rt></ruby><ruby>対策<rt>たいさく</rt></ruby></span>に<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>む」と<ruby>表明<rt>ひょうめい</rt></ruby>しました。<ruby>物価高<rt>ぶっかだか</rt></ruby>や<ruby>地方選<rt>ちほうせん</rt></ruby>、<ruby>閣僚<rt>かくりょう</rt></ruby>の不祥事への<ruby>対応<rt>たいおう</rt></ruby>が、<span class='vocab-highlight'><ruby>政権<rt>せいけん</rt></ruby><ruby>運営<rt>うんえい</rt></ruby></span>と<ruby>総裁選<rt>そうさいせん</rt></ruby><ruby>再選<rt>さいせん</rt></ruby>に向けた<ruby>関門<rt>かんもん</rt></ruby>となります。",
+        "jpPlain": "高市早苗首相は2027年の年頭所感で、「切れ目ない物価高対策に取り組む」と表明しました。物価高や地方選、閣僚の不祥事への対応が、政権運営と総裁選再選に向けた関門となります。",
+        "zhTranslation": "高市早苗首相在 2027 年的新年致詞中表示，將致力於「推動不間斷的高物價對策」。如何應對高物價、地方選舉以及閣員醜聞，將成為維持政權運作與邁向總裁選舉連任的重要關卡。"
+      },
+      {
+        "id": "2027-01-01-nikkei-biz-kyocera",
+        "sourceKey": "NIKKEI_BIZ",
+        "sourceBadge": "日經商業・產業",
+        "sourceBadgeJp": "日経ビジネス・企業",
+        "category": "科技供應鏈",
+        "publishedAt": "2026-12-25 17:00 JST",
+        "hasHeroArt": false,
+        "headline": "京瓷社長直言「中國業者在電子零組件領域成威脅」，惟看好 AI 相關需求續揚",
+        "headlineJp": "京セラ・作島社長「電子部品、中国勢が脅威に」 AI向けは成長続く",
+        "subheadline": "日本零組件大廠面對中國廠商競爭壓力升溫，將重心鎖定高附加價值的 AI 應用市場",
+        "subheadlineJp": "汎用品を中心に中国企業の存在感が増す一方、AI関連需要が成長をけん引する見通し",
+        "officialUrl": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE91T3k4TC02azVUVDUtQkVjYVl2eXd4X25VaV94a0tnSmg4a0FZRDQyeHlzR0NtYXlsV0ljZnlHQ1FEcWwwdi1WOENTYm5iUmNsOWNKdG9Mb2d3RUFtbmZvNUdLbTNRMTQ?oc=5",
+        "portalUrl": "https://business.nikkei.com/",
+        "summaryPoints": [
+          "日本電子零組件大廠京瓷（Kyocera）社長接受日經商業採訪時指出，中國業者在電子零組件市場已構成明顯威脅。",
+          "在傳統市場面臨中資企業激烈價格與技術競爭之際，日本製造業必須重新檢視產品組合與差異化優勢。",
+          "另一方面，社長也明確表態「AI 相關零組件需求將持續成長」，成為帶動未來營運的重要引擎。"
+        ],
+        "summaryPointsJp": [
+          "京セラの作島社長は日経ビジネスの取材に対し、電子部品分野で中国勢が脅威になっていると指摘しました。",
+          "競争環境が厳しさを増す中、日本企業には高付加価値分野への対応力が問われています。",
+          "一方で、AI向けの需要については今後も成長が続くとの見方を示しています。"
+        ],
+        "jpHtml": "京セラの作島<ruby>社長<rt>しゃちょう</rt></ruby>は、<span class='vocab-highlight'><ruby>電子<rt>でんし</rt></ruby><ruby>部品<rt>ぶひん</rt></ruby></span>の<ruby>分野<rt>ぶんや</rt></ruby>において<ruby>中国<rt>ちゅうごく</rt></ruby><ruby>勢<rt>ぜい</rt></ruby>が<span class='vocab-highlight'><ruby>脅威<rt>きょうい</rt></ruby></span>になっていると<ruby>指摘<rt>してき</rt></ruby>しました。その<ruby>一方<rt>いっぽう</rt></ruby>で、AI<ruby>向<rt>む</rt></ruby>けの<ruby>需要<rt>じゅよう</rt></ruby>については<ruby>今後<rt>こんご</rt></ruby>も<span class='vocab-highlight'><ruby>成長<rt>せいちょう</rt></ruby></span>が<ruby>続<rt>つづ</rt></ruby>くとの<ruby>見通<rt>みとお</rt></ruby>しを<ruby>示<rt>しめ</rt></ruby>しています。",
+        "jpPlain": "京セラの作島社長は、電子部品の分野において中国勢が脅威になっていると指摘しました。その一方で、AI向けの需要については今後も成長が続くとの見通しを示しています。",
+        "zhTranslation": "京瓷作島社長指出，在電子零組件領域中，中國業者已構成威脅。另一方面，對於 AI 相關需求，他則表達了今後仍將持續成長的展望。"
+      },
+      {
+        "id": "2027-01-01-asahi-trump-canada-tariff",
+        "sourceKey": "ASAHI",
+        "sourceBadge": "朝日新聞・國際",
+        "sourceBadgeJp": "朝日新聞・国際",
+        "category": "貿易關稅",
+        "publishedAt": "2027-01-01 08:31 JST",
+        "hasHeroArt": false,
+        "headline": "川普宣布將加拿大製汽車關税調高至 35%！恐波及在北美設廠之日本車企",
+        "headlineJp": "トランプ氏、カナダ製の車関税を35%に引き上げ 日本企業に影響も",
+        "subheadline": "繼簽署禁止中國車在美銷售法案後，美國對汽車貿易保護措施進一步升級",
+        "subheadlineJp": "米で中国車の販売・生産禁止法が成立した直後、カナダ車への高関税措置で北米供給網に緊張",
+        "officialUrl": "https://www.asahi.com/articles/ASVD07QX8VD0UHBI00ZM.html?ref=rss",
+        "portalUrl": "https://www.asahi.com/",
+        "summaryPoints": [
+          "美國總統川普宣布將對加拿大製造的汽車課徵之關稅大幅調高至 35%。",
+          "由於多家日本車廠將加拿大作為銷往美國市場的重要生產據點，此舉恐對日本企業的獲利與北美供應鏈造成影響。",
+          "在此之前，川普剛簽署禁止中國汽車等在美國銷售與生產的法案，引發中方反彈，美國汽車貿易保護主義全面升溫。"
+        ],
+        "summaryPointsJp": [
+          "米国のトランプ大統領が、カナダ製の自動車に対する関税を35%に引き上げました。",
+          "北米の生産拠点を活用して米国市場へ輸出する日本企業にも影響が及ぶ恐れがあります。",
+          "中国車の販売・生産禁止法案への署名に続き、自動車貿易をめぐる米国の保護主義的な動きが強まっています。"
+        ],
+        "jpHtml": "<ruby>米国<rt>べいこく</rt></ruby>のトランプ<ruby>大統領<rt>だいとうりょう</rt></ruby>は、カナダ<ruby>製<rt>せい</rt></ruby>の<ruby>自動車<rt>じどうしゃ</rt></ruby>にかかる<span class='vocab-highlight'><ruby>関税<rt>かんぜい</rt></ruby></span>を35%に<span class='vocab-highlight'><ruby>引<rt>ひ</rt></ruby>き<ruby>上<rt>あ</rt></ruby>げ</span>ました。<ruby>北米<rt>ほくべい</rt></ruby>に<ruby>生産<rt>せいさん</rt></ruby><ruby>拠点<rt>きょてん</rt></ruby>を<ruby>持<rt>も</rt></ruby>つ<ruby>日本<rt>にほん</rt></ruby><ruby>企業<rt>きぎょう</rt></ruby>の<span class='vocab-highlight'><ruby>供給網<rt>きょうきゅうもう</rt></ruby></span>にも<ruby>影響<rt>えいきょう</rt></ruby>が<ruby>及<rt>およ</rt></ruby>ぶことが<ruby>懸念<rt>けねん</rt></ruby>されています。",
+        "jpPlain": "米国のトランプ大統領は、カナダ製の自動車にかかる関税を35%に引き上げました。北米に生産拠点を持つ日本企業の供給網にも影響が及ぶことが懸念されています。",
+        "zhTranslation": "美國總統川普將對加拿大製汽車課徵的關稅調高至 35%。此舉也引發市場擔憂，恐波及在北美設有生產據點的日本企業供應鏈。"
+      }
+    ],
+    "impacts": [
+      {
+        "id": "2027-01-01-impact-fx",
+        "category": "fx",
+        "badge": "匯率・投資風向",
+        "badgeJp": "為替・投資動向",
+        "jpTag": "為替相場",
+        "level": "高度警戒",
+        "levelJp": "要警戒",
+        "levelColor": "crimson",
+        "headline": "日圓徘徊 162.47 低檔，1 台幣可換 4.91 日圓",
+        "headlineJp": "1ドル＝162円台半ば、台湾ドルは堅調維持",
+        "summary": "日圓對美元維持 162.47 弱勢水準，對台幣匯率為 0.2036（+0.30%）。美股道瓊 2026 年全年漲約 3%，疊加川普調高加拿大汽車關稅至 35%，新年開市須留意日股汽車出口類股與日圓波動風險。",
+        "summaryJp": "ドル円は162.47円、円台湾ドルは0.2036（前日比+0.30%）と1台湾ドル＝約4.91円の水準です。米国の35%関税やAI相場への思惑もあり、年初は輸出株と為替の変動に注意が必要です。",
+        "actions": [
+          "赴日旅遊與採購可維持分批換匯策略，掌握 1 台幣換約 4.9 日圓的相對甜蜜區間。",
+          "持有日股或北美車廠供應鏈標的者，宜密切追蹤加拿大關稅政策後續細節。"
+        ],
+        "actionsJp": [
+          "日本旅行や買い物向けの資金は、1台湾ドル＝約4.9円の水準を意識して分散両替を検討する。",
+          "自動車・電子部品関連銘柄を保有している場合、米国の関税引き上げによる影響を確認する。"
+        ]
+      },
+      {
+        "id": "2027-01-01-impact-travel",
+        "category": "travel",
+        "badge": "旅遊・天氣交通",
+        "badgeJp": "旅行・気象交通",
+        "jpTag": "大雪警報",
+        "level": "特別注意",
+        "levelJp": "要注意",
+        "levelColor": "crimson",
+        "headline": "北日本至西日本日本海側恐現大雪與猛吹雪",
+        "headlineJp": "日本海側を中心に大雪・猛吹雪のおそれ",
+        "summary": "受強烈冬季型氣壓配置影響，元旦起北日本至西日本的日本海側地區可能出現大雪與積雪驟增，並伴隨強風與猛吹雪，恐導致車輛受困及鐵公路、航班停駛誤點。",
+        "summaryJp": "強い冬型の気圧配置の影響で、北日本から西日本の日本海側を中心に大雪や猛吹雪のおそれがあります。積雪急増による車の立ち往生や交通機関の乱れに警戒してください。",
+        "actions": [
+          "連假期間前往北海道、東北、北陸或山陰地區的旅客，務必隨時查詢 JR、新幹線與航班最新停駛資訊。",
+          "自駕旅客應避免非必要長途行駛，確認雪胎與應急物資並預留充裕移動時間。"
+        ],
+        "actionsJp": [
+          "北海道・東北・北陸・山陰エリアへ渡航中の方は、鉄道・航空便の最新運行情報をこまめに確認する。",
+          "レンタカー利用時は不要不急の移動を控え、冬用タイヤや非常用品を確認し余裕ある計画を立てる。"
+        ]
+      },
+      {
+        "id": "2027-01-01-impact-law",
+        "category": "law",
+        "badge": "制度・生活法規",
+        "badgeJp": "制度・税制",
+        "jpTag": "税制改正",
+        "level": "重點關注",
+        "levelJp": "注目",
+        "levelColor": "navy",
+        "headline": "「兒童 NISA」正式上路，0 至 17 歲開放免稅投資",
+        "headlineJp": "「こどもNISA」開始、未成年もつみたて枠利用可",
+        "summary": "自 2027 年 1 月起，日本 NISA 的「定期定額投資額度」解除年齡限制，旅居日本的台灣家庭若具備日本稅務居住者身分，亦可評估替未成年子女規劃長期教育基金。",
+        "summaryJp": "2027年1月からNISAの「つみたて投資枠」で年齢制限が撤廃されます。日本在住のご家族は、未成年のお子さま名義での長期的な資産形成の選択肢が広がります。",
+        "actions": [
+          "在日居住且有未成年子女的台灣家庭，可向券商與銀行確認監護人開戶資格與手續文件。",
+          "一般短期赴日旅客因無日本居民身分不適用 NISA，但可藉此觀察日本散戶資金流向與財經趨勢。"
+        ],
+        "actionsJp": [
+          "日本在住で未成年のお子さまがいるご家庭は、証券会社・銀行で口座開設要件を確認する。",
+          "海外在住者は利用対象外ですが、日本の家計投資トレンドや金融商品の動向を知る参考に活用する。"
+        ]
+      },
+      {
+        "id": "2027-01-01-impact-attitude",
+        "category": "attitude",
+        "badge": "職場文化・春闘",
+        "badgeJp": "ビジネス・春闘",
+        "jpTag": "価格転嫁",
+        "level": "深度觀察",
+        "levelJp": "要観察",
+        "levelColor": "olive",
+        "headline": "經團連會長呼籲大企業主動助中小企業轉嫁成本",
+        "headlineJp": "経団連会長「中小賃上げへ大企業から価格転嫁働きかけを」",
+        "summary": "針對 2027 年春闘薪資談判，經團連筒井會長指出，應由大企業主動向中小企業協力廠商協調反映成本上漲的「價格轉嫁」，進而帶動中小企業維持高水準加薪。",
+        "summaryJp": "2027年春闘に向けて、経団連の筒井会長は大企業側から取引先の中小企業に対し、コスト上昇分の価格転嫁を積極的に働きかけることで、高い水準の賃上げにつなげるべきだと述べました。",
+        "actions": [
+          "與日企往來的台商供應商，可善用日本春闘期間與「價格轉嫁」政策氛圍，備妥成本明細理性展開年度議價。",
+          "學習日語商務關鍵詞「価格転嫁（かかくてんか）」「春闘（しゅんとう）」，精準掌握日本企業採購思維。"
+        ],
+        "actionsJp": [
+          "日本企業と取引のある企業は、春闘期の議論を踏まえ、コスト増加分の資料を整えて価格改定の交渉に臨む。",
+          "「価格転嫁」「春闘」「取引先」などの経済語彙を押さえ、日本市場の商習慣への理解を深める。"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "id": "2027-01-01-voc-1",
+        "word": "撤廃",
+        "reading": "てっぱい",
+        "pos": "名詞・他動詞（スル）",
+        "meaning": "廢除、撤銷（制度、規定、限制等）",
+        "meaningJp": "今まで続いていた制度・規則・制限などを、完全に取り除いてなくすこと。",
+        "continuation": "名詞を＋撤廃する／名詞の＋撤廃／名詞が＋撤廃される",
+        "exampleHtml": "「つみたて<ruby>投<rt>とう</rt></ruby><ruby>資<rt>し</rt></ruby><ruby>枠<rt>わく</rt></ruby>」に<ruby>限<rt>かぎ</rt></ruby>って<ruby>年<rt>ねん</rt></ruby><ruby>齢<rt>れい</rt></ruby><ruby>制<rt>せい</rt></ruby><ruby>限<rt>げん</rt></ruby>が<strong><ruby>撤<rt>てっ</rt></ruby><ruby>廃<rt>ぱい</rt></ruby></strong>され、<ruby>未<rt>み</rt></ruby><ruby>成<rt>せい</rt></ruby><ruby>年<rt>ねん</rt></ruby>も<ruby>利<rt>り</rt></ruby><ruby>用<rt>よう</rt></ruby>できるようになります。",
+        "examplePlain": "「つみたて投資枠」に限って年齢制限が撤廃され、未成年も利用できるようになります。",
+        "exampleZh": "僅限於「定期定額投資額度」廢除年齡限制，未成年人也能開始使用。",
+        "sourceNote": "取材自 NHK 新聞「『こどもNISA』 1月から開始へ」"
+      },
+      {
+        "id": "2027-01-01-voc-2",
+        "word": "不祥事",
+        "reading": "ふしょうじ",
+        "pos": "名詞",
+        "meaning": "醜聞、失德事件、不光彩的事件",
+        "meaningJp": "社会や組織の信頼を大きく損なうような、よくない出来事や不正行為。",
+        "continuation": "名詞の＋不祥事／不祥事が＋発覚する・起きる／不祥事に＋対応する",
+        "exampleHtml": "<ruby>閣<rt>かく</rt></ruby><ruby>僚<rt>りょう</rt></ruby>の<strong><ruby>不<rt>ふ</rt></ruby><ruby>祥<rt>しょう</rt></ruby><ruby>事<rt>じ</rt></ruby></strong>への<ruby>対<rt>たい</rt></ruby><ruby>応<rt>おう</rt></ruby>が、<ruby>今<rt>こ</rt></ruby><ruby>年<rt>とし</rt></ruby>の<ruby>政<rt>せい</rt></ruby><ruby>権<rt>けん</rt></ruby><ruby>運<rt>うん</rt></ruby><ruby>営<rt>えい</rt></ruby>を<ruby>左<rt>さ</rt></ruby><ruby>右<rt>ゆう</rt></ruby>します。",
+        "examplePlain": "閣僚の不祥事への対応が、今年の政権運営を左右します。",
+        "exampleZh": "對閣員醜聞的處理方式，將左右今年的政權運作。",
+        "sourceNote": "取材自 日經新聞「高市早苗首相が年頭所感 『切れ目ない物価高対策に取り組む』」"
+      },
+      {
+        "id": "2027-01-01-voc-3",
+        "word": "関門",
+        "reading": "かんもん",
+        "pos": "名詞",
+        "meaning": "關卡、難關、重要考驗",
+        "meaningJp": "目標を達成する前に通り抜けなければならない、重要な段階や難しい条件。",
+        "continuation": "名詞の＋関門／名詞に向けた＋関門／関門を＋突破する・くぐり抜ける",
+        "exampleHtml": "<ruby>物<rt>ぶっ</rt></ruby><ruby>価<rt>か</rt></ruby><ruby>高<rt>だか</rt></ruby><ruby>対<rt>たい</rt></ruby><ruby>策<rt>さく</rt></ruby>や<ruby>地<rt>ち</rt></ruby><ruby>方<rt>ほう</rt></ruby><ruby>選<rt>せん</rt></ruby>は、<ruby>総<rt>そう</rt></ruby><ruby>裁<rt>さい</rt></ruby><ruby>選<rt>せん</rt></ruby>の<ruby>再<rt>さい</rt></ruby><ruby>選<rt>せん</rt></ruby>に<ruby>向<rt>む</rt></ruby>けた<ruby>大<rt>おお</rt></ruby>きな<strong><ruby>関<rt>かん</rt></ruby><ruby>門<rt>もん</rt></ruby></strong>となります。",
+        "examplePlain": "物価高対策や地方選は、総裁選の再選に向けた大きな関門となります。",
+        "exampleZh": "因應物價上漲的對策與地方選舉，將成為邁向總裁選連任的重要關卡。",
+        "sourceNote": "取材自 日經新聞「高市早苗首相が年頭所感 『切れ目ない物価高対策に取り組む』」"
+      },
+      {
+        "id": "2027-01-01-voc-4",
+        "word": "脅威",
+        "reading": "きょうい",
+        "pos": "名詞",
+        "meaning": "威脅、危及安全或地位的存在",
+        "meaningJp": "相手にとって危険や大きな不安を感じさせる存在や力。",
+        "continuation": "名詞が＋脅威になる／名詞にとっての＋脅威／脅威を＋感じる・さらされる",
+        "exampleHtml": "<ruby>電<rt>でん</rt></ruby><ruby>子<rt>し</rt></ruby><ruby>部<rt>ぶ</rt></ruby><ruby>品<rt>ひん</rt></ruby>の<ruby>分<rt>ぶん</rt></ruby><ruby>野<rt>や</rt></ruby>で、<ruby>価<rt>か</rt></ruby><ruby>格<rt>かく</rt></ruby><ruby>競<rt>きょう</rt></ruby><ruby>争<rt>そう</rt></ruby><ruby>力<rt>りょく</rt></ruby>のある<ruby>中<rt>ちゅう</rt></ruby><ruby>国<rt>ごく</rt></ruby><ruby>勢<rt>ぜい</rt></ruby>が<strong><ruby>脅<rt>きょう</rt></ruby><ruby>威<rt>い</rt></ruby></strong>になっています。",
+        "examplePlain": "電子部品の分野で、価格競争力のある中国勢が脅威になっています。",
+        "exampleZh": "在電子零組件領域，具備價格競爭力的中國企業已成為威脅。",
+        "sourceNote": "取材自 日經商業新聞「京セラ・作島社長『電子部品、中国勢が脅威に』」"
+      },
+      {
+        "id": "2027-01-01-voc-5",
+        "word": "及ぶ",
+        "reading": "およぶ",
+        "pos": "自動詞（五段）",
+        "meaning": "波及、延伸至、達到（某範圍或程度）",
+        "meaningJp": "影響や範囲がある場所・程度まで広がって届くこと。否定形で「必要ない」の意にもなる。",
+        "continuation": "名詞に＋及ぶ／影響・被害が＋及ぶ／数年に＋及ぶ（長達數年）",
+        "exampleHtml": "<ruby>関<rt>かん</rt></ruby><ruby>税<rt>ぜい</rt></ruby>の<ruby>引<rt>ひ</rt></ruby>き<ruby>上<rt>あ</rt></ruby>げにより、<ruby>日<rt>に</rt></ruby><ruby>本<rt>ほん</rt></ruby><ruby>企<rt>き</rt></ruby><ruby>業<rt>ぎょう</rt></ruby>の<ruby>供<rt>きょう</rt></ruby><ruby>給<rt>きゅう</rt></ruby><ruby>網<rt>もう</rt></ruby>にも<ruby>影<rt>えい</rt></ruby><ruby>響<rt>きょう</rt></ruby>が<strong><ruby>及<rt>およ</rt></ruby>ぶ</strong>おそれがあります。",
+        "examplePlain": "関税の引き上げにより、日本企業の供給網にも影響が及ぶおそれがあります。",
+        "exampleZh": "由於調漲關稅，日本企業的供應鏈恐怕也會受到波及。",
+        "sourceNote": "取材自 朝日新聞「トランプ氏、カナダ製の車関税を35%に引き上げ」"
+      }
+    ],
+    "grammar": {
+      "id": "2027-01-01-gram-1",
+      "pattern": "〜に限り／〜に限って／〜に限った",
+      "reading": "にかぎり／にかぎって／にかぎった",
+      "level": "JLPT N2 核心新聞句型",
+      "meaning": "僅限於⋯⋯、只在⋯⋯（限定對象、期間、條件）",
+      "meaningJp": "対象・期間・条件などを一つに絞って、「それだけ特別に」と表す表現。",
+      "continuation": "名詞＋に限り／に限って／に限った＋名詞",
+      "nuance": "在新聞報導、制度說明與正式公告中極為常見，「〜に限り」語氣較書面且正式，「〜に限って」在新聞解說與口語中都自然。「〜に限った（ことではない）」則常接名詞修飾。另外在口語中，「〜に限って」還有「偏偏只在⋯⋯的時候（發生倒楣事）」的用法（例：傘を持っていない日に限って雨が降る）。",
+      "nuanceJp": "ニュースや案内文では「〜に限り」が硬く改まった印象を与え、「〜に限って」は少し柔らかく日常でも使いやすい表現です。なお、話し言葉では「傘を忘れた日に限って雨が降る」のように、皮肉や残念な気持ちを表す用法もあります。",
+      "examples": [
+        {
+          "html": "1<ruby>月<rt>がつ</rt></ruby>から、「つみたて<ruby>投<rt>とう</rt></ruby><ruby>資<rt>し</rt></ruby><ruby>枠<rt>わく</rt></ruby>」<strong>に<ruby>限<rt>かぎ</rt></ruby>って</strong><ruby>年<rt>ねん</rt></ruby><ruby>齢<rt>れい</rt></ruby><ruby>制<rt>せい</rt></ruby><ruby>限<rt>げん</rt></ruby>が<ruby>撤<rt>てっ</rt></ruby><ruby>廃<rt>ぱい</rt></ruby>されます。",
+          "plain": "1月から、「つみたて投資枠」に限って年齢制限が撤廃されます。",
+          "zh": "從一月起，僅限於「定期定額投資額度」廢除年齡限制。"
+        },
+        {
+          "html": "<ruby>今<rt>こん</rt></ruby><ruby>回<rt>かい</rt></ruby><strong>に<ruby>限<rt>かぎ</rt></ruby>り</strong>、<ruby>事<rt>じ</rt></ruby><ruby>前<rt>ぜん</rt></ruby><ruby>予<rt>よ</rt></ruby><ruby>約<rt>やく</rt></ruby>がなくても<ruby>当<rt>とう</rt></ruby><ruby>日<rt>じつ</rt></ruby><ruby>受<rt>う</rt></ruby>け<ruby>付<rt>つ</rt></ruby>けが<ruby>可<rt>か</rt></ruby><ruby>能<rt>のう</rt></ruby>です。",
+          "plain": "今回に限り、事前予約がなくても当日受け付けが可能です。",
+          "zh": "僅限這次，即使沒有事先預約也能當天現場報名。"
+        }
+      ],
+      "quiz": {
+        "prompt": "請選出最適合填入空格的選項：「このキャンペーンは、アプリから申し込んだ方（　　）、送料が無料になります。」",
+        "promptJp": "（　　）に入る最も適切なものを選びなさい。「このキャンペーンは、アプリから申し込んだ方（　　）、送料が無料になります。」",
+        "options": [
+          "に限らず",
+          "に限り",
+          "に向けて"
+        ],
+        "correctIndex": 1,
+        "explanation": "句意為「此活動僅限於透過應用程式申辦的顧客可享免運費」，因此應選表示限定條件的「に限り」。「に限らず」意為「不僅限於⋯⋯」，「に向けて」意為「朝向⋯⋯（目標或時間）」，皆不符文意。",
+        "explanationJp": "「アプリから申し込んだ方だけ特別に」と対象を限定する文脈なので、「に限り」が正解です。「に限らず」は「〜だけではなく」、「に向けて」は「〜という目標のために」という意味になります。"
+      }
+    },
+    "collocations": [
+      {
+        "id": "2027-01-01-col-1",
+        "phrase": "年齢制限を撤廃する",
+        "reading": "ねんれいせいげんをてっぱいする",
+        "structure": "名詞＋を＋撤廃する",
+        "meaning": "廢除年齡限制",
+        "meaningJp": "制度やサービスを利用できる年齢の上限・下限をなくすこと。",
+        "tip": "「撤廃する」常搭配「制限」「規制」「関税」「障壁」等制度性名詞，是財經與政策新聞的超高頻動詞。",
+        "tipJp": "「制限・規制・関税・ルール」など、公式な決まりをなくすときに使うニュース頻出の表現です。",
+        "examplePlain": "政府は若者の投資を促すため、一部制度の年齢制限を撤廃する方針を固めました。",
+        "exampleZh": "政府為了鼓勵年輕人投資，決定廢除部分制度的年齡限制。"
+      },
+      {
+        "id": "2027-01-01-col-2",
+        "phrase": "対策に取り組む",
+        "reading": "たいさくにとりくむ",
+        "structure": "名詞＋に＋取り組む",
+        "meaning": "著手處理對策、致力於推動因應措施",
+        "meaningJp": "問題や課題を解決するための方法に、本気で力を注いで進めること。",
+        "tip": "除了「対策」外，「課題に取り組む」「問題に取り組む」「改革に取り組む」都是政經新聞與商務簡報必背搭配。",
+        "tipJp": "「課題・問題・改革・環境保護」など、時間をかけて真剣に行うことに広く使えます。",
+        "examplePlain": "首相は年頭所感で、切れ目ない物価高対策に取り組むと強調しました。",
+        "exampleZh": "首相在新年致詞中強調，將致力於推動不間斷的物價上漲因應對策。"
+      },
+      {
+        "id": "2027-01-01-col-3",
+        "phrase": "見通しを示す",
+        "reading": "みとおしをしめす",
+        "structure": "名詞＋を＋示す",
+        "meaning": "提出展望、表明預測看法",
+        "meaningJp": "今後の状況がどうなるかという予測や見解を、周囲に明らかにすること。",
+        "tip": "企業財報與社長發言常出現「〜との見通しを示した」，亦可與「見通しを立てる（擬定預期）」「見通しが甘い（預測過於樂觀）」比較記憶。",
+        "tipJp": "報道では「成長が続くとの見通しを示した」のように、「〜との」を前に置く形がよく使われます。",
+        "examplePlain": "作島社長はAI向けの需要について、今後も成長が続くとの見通しを示しました。",
+        "exampleZh": "作島社長針對 AI 相關需求，提出了今後仍將持續成長的展望。"
+      },
+      {
+        "id": "2027-01-01-col-4",
+        "phrase": "関税を引き上げる",
+        "reading": "かんぜいをひきあげる",
+        "structure": "名詞＋を＋引き上げる",
+        "meaning": "調漲關稅、提高關稅稅率",
+        "meaningJp": "輸入品にかける税金の率や金額を、これまでより高くすること。",
+        "tip": "反義搭配為「関税を引き下げる（調降關稅）」。「引き上げる」也常搭配「金利」「最低賃金」「価格」等數值項目。",
+        "tipJp": "反対は「引き下げる」。金利・賃金・消費税など、数字で決まっているものを上げるときに使います。",
+        "examplePlain": "米国が自動車の関税を引き上げると発表し、市場に動揺が広がりました。",
+        "exampleZh": "美國宣布調漲汽車關稅，市場隨即出現動盪。"
+      },
+      {
+        "id": "2027-01-01-col-5",
+        "phrase": "影響が及ぶ",
+        "reading": "えいきょうがおよぶ",
+        "structure": "名詞＋が＋及ぶ",
+        "meaning": "影響波及、受到連帶衝擊",
+        "meaningJp": "ある出来事の作用が、他の場所や人々、業界などにも広がって届くこと。",
+        "tip": "搭配助詞「に」標示波及對象（例：家計に影響が及ぶ）。正式新聞中也常使用「〜に影響を及ぼす（對⋯⋯造成影響）」的他動詞型態。",
+        "tipJp": "自動詞は「（〜に）影響が及ぶ」、他動詞は「（〜に）影響を及ぼす」。セットで覚えておくと便利です。",
+        "examplePlain": "原材料費の高騰により、中小企業の業績にも影響が及ぶと懸念されています。",
+        "exampleZh": "由於原物料價格高漲，各界擔憂中小企業的業績也將受到波及。"
+      }
+    ],
+    "dailyCollocations": [
+      {
+        "id": "2027-01-01-dcol-1",
+        "scene": "約聚餐・排行程",
+        "sceneJp": "約束・予定調整",
+        "phrase": "都合がつく",
+        "reading": "つごうがつく",
+        "structure": "名詞＋が＋つく",
+        "meaning": "時間剛好方便、挪得出空檔",
+        "meaningJp": "予定や時間の折り合いがついて、参加したり対応したりできること。",
+        "tip": "非常實用的成人對話表達，比單說「時間がある」更客氣自然。否定「都合がつかない」用於婉拒邀約非常得體。",
+        "tipJp": "「時間がある」より丁寧で大人っぽい言い方です。断るときは「あいにく都合がつかず…」と使えます。",
+        "examplePlain": "もし来週の土曜日、都合がついたら一緒にランチでもどう？",
+        "exampleZh": "如果下週六你時間方便的話，要不要一起吃個午餐？"
+      },
+      {
+        "id": "2027-01-01-dcol-2",
+        "scene": "職場・待人處事",
+        "sceneJp": "職場・気配り",
+        "phrase": "気が利く",
+        "reading": "きがきく",
+        "structure": "名詞＋が＋利く",
+        "meaning": "貼心、懂得察言觀色、設想周到",
+        "meaningJp": "相手が望むことや必要なことにすぐ気づいて、細かく配慮できること。",
+        "tip": "常用過去式「気が利いてるね！」或連體形「気が利いたプレゼント（貼心又巧思十足的禮物）」來稱讚他人。",
+        "tipJp": "人だけでなく「気が利いた一言」「気が利いたお店」のように、センスの良さにも使えます。",
+        "examplePlain": "寒い日に温かいお茶を出してくれるなんて、本当に気が利くね。",
+        "exampleZh": "在這麼冷的天氣主動端上熱茶，你真的很貼心耶。"
+      },
+      {
+        "id": "2027-01-01-dcol-3",
+        "scene": "職場・家務協助",
+        "sceneJp": "職場・家事",
+        "phrase": "手が空く",
+        "reading": "てがあく",
+        "structure": "名詞＋が＋空く",
+        "meaning": "手邊工作告一段落、有空騰出手來",
+        "meaningJp": "それまでやっていた作業が終わって、別のことができる余裕が生まれること。",
+        "tip": "請同事或家人幫忙時，加上「手が空いたら〜（等你手邊忙完的話⋯⋯）」會顯得體貼不具壓迫感。",
+        "tipJp": "相手に何か頼むとき、「手が空いたときでいいから」と添えると、とても柔らかいお願いになります。",
+        "examplePlain": "急ぎじゃないから、手が空いたらこの資料に目を通してもらえる？",
+        "exampleZh": "這不急，等你手邊有空時可以幫我看一下這份資料嗎？"
+      },
+      {
+        "id": "2027-01-01-dcol-4",
+        "scene": "日常觀察・話題",
+        "sceneJp": "日常・会話",
+        "phrase": "目が離せない",
+        "reading": "めがはなせない",
+        "structure": "名詞＋が＋離せない",
+        "meaning": "讓人移不開視線／須時刻緊盯不能大意",
+        "meaningJp": "危険で少しも見ていないわけにいかない、または面白くてずっと見続けてしまうこと。",
+        "tip": "兩種常見語境：照顧小孩或煮湯（一刻不能分心），以及追劇、看體育賽事或關注局勢（精彩到目不轉睛）。",
+        "tipJp": "「子どもから目が離せない」という心配な意味と、「試合の展開から目が離せない」というワクワクする意味の両方があります。",
+        "examplePlain": "後半に入って一気に面白くなってきて、テレビから目が離せないよ。",
+        "exampleZh": "進入下半場後突然變得超精彩，讓人眼睛根本離不開電視。"
+      },
+      {
+        "id": "2027-01-01-dcol-5",
+        "scene": "轉換情緒・工作",
+        "sceneJp": "気分転換・仕事",
+        "phrase": "気分を切り替える",
+        "reading": "きぶんをきりかえる",
+        "structure": "名詞＋を＋切り替える",
+        "meaning": "轉換心情、重新調整狀態",
+        "meaningJp": "落ち込んだりだらけたりした気持ちから抜け出し、新しい気持ちにすること。",
+        "tip": "跨年、收假、犯錯後重新振作時都極常使用。也可以說「頭を切り替える（切換思緒／專注當下）」。",
+        "tipJp": "失敗した後や長い休みの後に、「気持ちを切り替えて頑張ろう」と言うと前向きな印象になります。",
+        "examplePlain": "ちょっと散歩してコーヒーでも飲んで、気分を切り替えよう。",
+        "exampleZh": "去散個步、喝杯咖啡，轉換一下心情吧。"
+      }
+    ],
+    "adverbs": [
+      {
+        "id": "2027-01-01-adv-1",
+        "category": "呼應副詞（否定）",
+        "categoryJp": "陳述副詞（否定との呼応）",
+        "word": "決して",
+        "reading": "けっして",
+        "meaning": "絕不、千萬別（強烈否定）",
+        "meaningJp": "強い否定や禁止の気持ちを込めて、「どんなことがあっても〜ない」と強調する副詞。",
+        "cooccurrence": "決して〜ない／決して〜まい／決して〜ません",
+        "tip": "後面一定要接否定表現，用於表達堅定立場、原則或叮嚀。在新聞評論與正式演說中也常與「〜わけではない（絕非如此）」呼應。",
+        "tipJp": "必ず否定形とセットで使います。新聞の社説やスピーチでは「決して容易ではない」「決して許されない」などの形が定番です。",
+        "exampleHtml": "<ruby>価<rt>か</rt></ruby><ruby>格<rt>かく</rt></ruby><ruby>競<rt>きょう</rt></ruby><ruby>争<rt>そう</rt></ruby>が<ruby>激<rt>はげ</rt></ruby>しくなっても、<ruby>品<rt>ひん</rt></ruby><ruby>質<rt>しつ</rt></ruby>を<strong><ruby>決<rt>けっ</rt></ruby>して</strong><ruby>妥<rt>だ</rt></ruby><ruby>協<rt>きょう</rt></ruby>しません。",
+        "examplePlain": "価格競争が激しくなっても、品質を決して妥協しません。",
+        "exampleZh": "即使價格競爭變得再激烈，我們也絕不在品質上妥協。",
+        "sourceNote": "新聞・演說高頻呼應副詞"
+      },
+      {
+        "id": "2027-01-01-adv-2",
+        "category": "呼應副詞（驚訝・不可能）",
+        "categoryJp": "陳述副詞（驚き・打消し）",
+        "word": "まさか",
+        "reading": "まさか",
+        "meaning": "怎麼可能、沒想到、該不會⋯⋯吧",
+        "meaningJp": "予想もしなかった事態に対する驚きや、「そんなはずはない」という疑いを表す副詞。",
+        "cooccurrence": "まさか〜とは（思わなかった）／まさか〜ないだろう／まさか〜じゃないよね",
+        "tip": "日常對話中非常傳神！單獨說「まさか！」可以表達「不會吧！／哪有可能！」。",
+        "tipJp": "会話で「まさか！」と一言だけ言うと、驚きや信じられない気持ちを表すことができます。",
+        "exampleHtml": "<ruby>年<rt>ねん</rt></ruby><ruby>始<rt>し</rt></ruby>から<strong>まさか</strong><ruby>こ<rt>こ</rt></ruby>んなに<ruby>大<rt>おお</rt></ruby><ruby>雪<rt>ゆき</rt></ruby>になるとは<ruby>思<rt>おも</rt></ruby>わなかったよ。",
+        "examplePlain": "年始からまさかこんなに大雪になるとは思わなかったよ。",
+        "exampleZh": "真沒想到新年一開始居然會下這麼大的雪。",
+        "sourceNote": "日常・口語超高頻呼應副詞"
+      },
+      {
+        "id": "2027-01-01-adv-3",
+        "category": "新聞・商務高頻副詞",
+        "categoryJp": "報道・ビジネス頻出副詞",
+        "word": "順次",
+        "reading": "じゅんじ",
+        "meaning": "依序、陸續、按照順序",
+        "meaningJp": "決まった順番に従って、一つずつ順番に行っていく様子を表す副詞。",
+        "cooccurrence": "順次＋開始する／公開する／発送する／対応する／切り替える",
+        "tip": "非常書面且正式，在新聞宣布新制度上路、企業公告商品配送或系統更新時經常看到。",
+        "tipJp": "「1月から順次発送します」「準備ができ次第、順次公開します」など、公式なお知らせでよく使われます。",
+        "exampleHtml": "<ruby>新<rt>あたら</rt></ruby>しい<ruby>制<rt>せい</rt></ruby><ruby>度<rt>ど</rt></ruby>の<ruby>詳<rt>しょう</rt></ruby><ruby>細<rt>さい</rt></ruby>は、<ruby>準<rt>じゅん</rt></ruby><ruby>備<rt>び</rt></ruby>が<ruby>整<rt>ととの</rt></ruby>い<ruby>次<rt>し</rt></ruby><ruby>第<rt>だい</rt></ruby>、<strong><ruby>順<rt>じゅん</rt></ruby><ruby>次<rt>じ</rt></ruby></strong><ruby>公<rt>こう</rt></ruby><ruby>開<rt>かい</rt></ruby>されます。",
+        "examplePlain": "新しい制度の詳細は、準備が整い次第、順次公開されます。",
+        "exampleZh": "新制度的詳細內容將於準備就緒後陸續公布。",
+        "sourceNote": "政策・企業公告常用副詞"
+      },
+      {
+        "id": "2027-01-01-adv-4",
+        "category": "新聞・日常通用副詞",
+        "categoryJp": "時間・予測を表す副詞",
+        "word": "いずれ",
+        "reading": "いずれ",
+        "meaning": "遲早、早晚；將來總有一天",
+        "meaningJp": "時期ははっきりしないが、そう遠くない将来に必ずそうなるだろうという見通しを表す副詞。",
+        "cooccurrence": "いずれ＋（〜に）なる／訪れる／わかる／取り組む必要がある",
+        "tip": "比口語的「そのうち」更客觀穩重，因此常見於新聞評論、專訪或商務對話。另有「いずれにせよ（無論如何）」等固定搭配。",
+        "tipJp": "話し言葉の「そのうち」を改まった表現にしたものが「いずれ」です。「いずれにせよ」という連語もよく出ます。",
+        "exampleHtml": "<ruby>今<rt>いま</rt></ruby>は<ruby>目<rt>め</rt></ruby><ruby>立<rt>だ</rt></ruby>たなくても、<strong>いずれ</strong><ruby>供<rt>きょう</rt></ruby><ruby>給<rt>きゅう</rt></ruby><ruby>網<rt>もう</rt></ruby>の<ruby>見<rt>み</rt></ruby><ruby>直<rt>なお</rt></ruby>しが<ruby>必<rt>ひつ</rt></ruby><ruby>要<rt>よう</rt></ruby>になります。",
+        "examplePlain": "今は目立たなくても、いずれ供給網の見直しが必要になります。",
+        "exampleZh": "即使現在還不明顯，遲早也需要重新檢視供應鏈。",
+        "sourceNote": "評論・商務談話常用副詞"
+      },
+      {
+        "id": "2027-01-01-adv-5",
+        "category": "口語・評論表現副詞",
+        "categoryJp": "評価・実感を表す副詞",
+        "word": "さすがに",
+        "reading": "さすがに",
+        "meaning": "終究還是、畢竟；不愧是",
+        "meaningJp": "「やはり予想通りだ」「いくら何でもそこまでは無理だ」という実感を込めて言う副詞。",
+        "cooccurrence": "さすがに〜（疲れた／寒い／無理がある／すごい）",
+        "tip": "帶有「就算是平常很厲害的人／平常都能忍受的情況，到了這種程度終究還是⋯⋯」的細膩語感，日本人日常使用率極高。",
+        "tipJp": "「いつもは平気だけど、今回はやっぱり…」という気持ちを表すのにぴったり。会話で非常に役立ちます。",
+        "exampleHtml": "1<ruby>月<rt>がつ</rt></ruby>に<ruby>入<rt>はい</rt></ruby>ると、<strong>さすがに</strong><ruby>朝<rt>あさ</rt></ruby><ruby>晩<rt>ばん</rt></ruby>は<ruby>手<rt>て</rt></ruby><ruby>袋<rt>ぶくろ</rt></ruby>なしだと<ruby>寒<rt>さむ</rt></ruby>いですね。",
+        "examplePlain": "1月に入ると、さすがに朝晩は手袋なしだと寒いですね。",
+        "exampleZh": "一進入一月，早晚不戴手套的話終究還是很冷呢。"
+      }
+    ],
+    "dailyConversations": [
+      {
+        "id": "2027-01-01-conv-1",
+        "scene": "職場・茶水間（新年開工問候）",
+        "sceneJp": "職場・給湯室（仕事始め）",
+        "register": "丁寧語（後輩與前輩）",
+        "registerJp": "丁寧語（後輩と先輩）",
+        "title": "新年快樂與今年的新目標",
+        "titleJp": "新年のあいさつと今年の抱負",
+        "lines": [
+          {
+            "speaker": "佐藤（後輩）",
+            "speakerJp": "佐藤（後輩）",
+            "jpHtml": "<ruby>田<rt>た</rt></ruby><ruby>中<rt>なか</rt></ruby>さん、あけましておめでとうございます。<ruby>今年<rt>ことし</rt></ruby>もよろしくお<ruby>願<rt>ねが</rt></ruby>いします！",
+            "jpPlain": "田中さん、あけましておめでとうございます。今年もよろしくお願いします！",
+            "zh": "田中前輩，新年快樂！今年也請多多指教！"
+          },
+          {
+            "speaker": "田中（前輩）",
+            "speakerJp": "田中（先輩）",
+            "jpHtml": "あけましておめでとう。<ruby>こちら<rt></rt></ruby>こそよろしくね。お<ruby>正<rt>しょう</rt></ruby><ruby>月<rt>がつ</rt></ruby>はゆっくり<ruby>休<rt>やす</rt></ruby>めた？",
+            "jpPlain": "あけましておめでとう。こちらこそよろしくね。お正月はゆっくり休めた？",
+            "zh": "新年快樂，我才要請你多指教呢。過年有好好休息嗎？"
+          },
+          {
+            "speaker": "佐藤（後輩）",
+            "speakerJp": "佐藤（後輩）",
+            "jpHtml": "はい、<ruby>実<rt>じっ</rt></ruby><ruby>家<rt>か</rt></ruby>でのんびりできました。<ruby>気<rt>き</rt></ruby><ruby>分<rt>ぶん</rt></ruby>を<ruby>切<rt>き</rt></ruby>り<ruby>替<rt>か</rt></ruby>えて、また<ruby>今日<rt>きょう</rt></ruby>から<ruby>頑<rt>がん</rt></ruby><ruby>張<rt>ば</rt></ruby>りたいです。",
+            "jpPlain": "はい、実家でのんびりできました。気分を切り替えて、また今日から頑張りたいです。",
+            "zh": "有的，我在老家很悠閒地放鬆了。想轉換心情，從今天起再好好努力。"
+          },
+          {
+            "speaker": "田中（前輩）",
+            "speakerJp": "田中（先輩）",
+            "jpHtml": "いいね。<ruby>最<rt>さい</rt></ruby><ruby>近<rt>きん</rt></ruby><strong>さすがに</strong><ruby>寒<rt>さむ</rt></ruby>いから、<ruby>体<rt>たい</rt></ruby><ruby>調<rt>ちょう</rt></ruby>に<ruby>気<rt>き</rt></ruby>をつけてぼちぼちいこう。",
+            "jpPlain": "いいね。最近さすがに寒いから、体調に気をつけてぼちぼちいこう。",
+            "zh": "很棒呢。最近天氣終究還是冷，注意身體狀況，我們慢慢步上軌道吧。"
+          }
+        ],
+        "keyPhrase": "ぼちぼちいこう（慢慢來、順順地步上軌道）",
+        "note": "日本人在新年第一次見面時一定會說「あけましておめでとうございます。今年もよろしくお願いします」。前輩回答「こちらこそよろしくね」顯得親切不疏離；「ぼちぼち」則是關西腔普及至全國的愛用口語，意思是「別太急、適度地慢慢來」。",
+        "noteJp": "新年のあいさつでは「今年もよろしくお願いします」が定番です。「ぼちぼちいこう」は「無理せず、少しずつ進めていこう」という温かい声かけの表現です。"
+      },
+      {
+        "id": "2027-01-01-conv-2",
+        "scene": "咖啡廳・朋友聚會（討論新春安排）",
+        "sceneJp": "カフェ・友人同士（年始の計画）",
+        "register": "タメ口（親近友人）",
+        "registerJp": "タメ口（親しい友人）",
+        "title": "要不要去新春初賣與小額投資",
+        "titleJp": "初売りと新年のチャレンジ",
+        "lines": [
+          {
+            "speaker": "美咲",
+            "speakerJp": "美咲",
+            "jpHtml": "ねえ、<ruby>今<rt>こん</rt></ruby><ruby>週<rt>しゅう</rt></ruby><ruby>末<rt>まつ</rt></ruby>の<ruby>初<rt>はつ</rt></ruby><ruby>売<rt>う</rt></ruby>り、もし<ruby>都<rt>つ</rt></ruby><ruby>合<rt>ごう</rt></ruby>がついたら<ruby>一<rt>いっ</rt></ruby><ruby>緒<rt>しょ</rt></ruby>に<ruby>行<rt>い</rt></ruby>かない？",
+            "jpPlain": "ねえ、今週末の初売り、もし都合がついたら一緒に行かない？",
+            "zh": "欸，這週末的新春特賣，如果你時間方便的話要不要一起去？"
+          },
+          {
+            "speaker": "結衣",
+            "speakerJp": "結衣",
+            "jpHtml": "いいね！ただ、あんまり<ruby>無<rt>む</rt></ruby><ruby>駄<rt>だ</rt></ruby><ruby>遣<rt>づか</rt></ruby>いできないんだ。<ruby>今年<rt>ことし</rt></ruby>から<ruby>NISA<rt>ニーサ</rt></ruby>の<ruby>積<rt>つ</rt></ruby>み<ruby>立<rt>た</rt></ruby>てを<ruby>始<rt>はじ</rt></ruby>めようと思って。",
+            "jpPlain": "いいね！ただ、あんまり無駄遣いできないんだ。今年からNISAの積み立てを始めようと思って。",
+            "zh": "好啊！只是我不能亂花錢就是了，我想從今年開始定期定額投資 NISA。"
+          },
+          {
+            "speaker": "美咲",
+            "speakerJp": "美咲",
+            "jpHtml": "えっ、えらいね！<ruby>私<rt>わたし</rt></ruby>も<strong>いずれ</strong>やろうと思ってたんだ。<ruby>詳<rt>くわ</rt></ruby>しく<ruby>教<rt>おし</rt></ruby>えてよ。",
+            "jpPlain": "えっ、えらいね！私もいずれやろうと思ってたんだ。詳しく教えてよ。",
+            "zh": "咦，好厲害喔！我之前也想說遲早要來做的，再跟我詳細說說吧。"
+          },
+          {
+            "speaker": "結衣",
+            "speakerJp": "結衣",
+            "jpHtml": "もちろんだよ。<ruby>当<rt>とう</rt></ruby><ruby>日<rt>じつ</rt></ruby>、<ruby>買<rt>か</rt></ruby>い<ruby>物<rt>もの</rt></ruby>の<ruby>後<rt>あと</rt></ruby>にカフェでゆっくり<ruby>話<rt>はな</rt></ruby>そう！",
+            "jpPlain": "もちろんだよ。当日、買い物の後にカフェでゆっくり話そう！",
+            "zh": "當然沒問題！那天逛完街後去咖啡廳慢慢聊吧！"
+          }
+        ],
+        "keyPhrase": "都合がついたら（如果時間剛好方便的話）",
+        "note": "在朋友邀約時用「もし都合がついたら」，不會給對方壓力。「えらいね！」在日本人日常對話中除了稱讚小孩，也非常常用來誇獎朋友做了自律或正面的決定（如存錢、早起、讀書）。",
+        "noteJp": "「えらいね」は相手の良い習慣や頑張りを軽くほめるときに便利です。「無駄遣いしない」などお金の話も自然な友達同士のトピックです。"
+      }
+    ]
+  },
+  {
     "id": "2026-12-31",
     "dateLabel": "2026年12月31日（木）第026號",
     "market": {
